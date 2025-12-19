@@ -1,0 +1,23 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model PortfolioEntry {
+  id                Int      @id @default(autoincrement())
+  title             String   @map("video_name")
+  mediaUrl          String?  @map("video_url")
+  description       String
+  technologies      String?
+  projectType       String   @map("project_type") @default("personal")
+  projectCategories String?  @map("project_types")
+  priority          String   @default("media")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("portfolio_entries")
+}
