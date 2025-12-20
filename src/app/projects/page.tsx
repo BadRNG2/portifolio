@@ -13,7 +13,7 @@ export default async function Page(props: {
   const searchParams = await props.searchParams;
   const currentPage = Number(searchParams?.page) || 1;
   return (
-    <div className="flex flex-col items-center gap-2 text-center">
+    <div className="flex flex-col items-center gap-2 text-center pt-20">
       <Suspense fallback={<ProjectCardTableSkeleton />}>
         <ProjectCardTable query={{}} currentPage={currentPage} />
       </Suspense>

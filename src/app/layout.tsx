@@ -7,8 +7,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className="relative flex min-h-screen flex-col bg-zinc-50 font-sans text-zinc-900 dark:bg-black dark:text-zinc-100">
         <TopNav />
-        <main className="flex grow flex-col pt-20 pb-8">
-          <div className="w-full grow p-6 md:overflow-y-auto md:p-12">{children}</div>
+        <main className="flex grow flex-col pt-0 pb-0">
+          <div className="w-full grow p-0 md:overflow-y-auto md:p-0">{children}</div>
         </main>
         <ContactLinks />
       </body>
