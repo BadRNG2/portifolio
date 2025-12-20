@@ -10,13 +10,13 @@ Formação técnica em planejamento e gestão em tecnologia da informação pelo
 
 **Formação Acadêmica**
 
-* Técnico em Planejamento e Gestão em Tecnologia da Informação  
+- Técnico em Planejamento e Gestão em Tecnologia da Informação  
   Escola CEFET-MG campus V Divinópolis-MG  
-  Concluído em: Dezembro de 2008\.  
-* Curso superior de tecnologia em jogos digitais  
+  Concluído em: Dezembro de 2008\.
+- Curso superior de tecnologia em jogos digitais  
   Escola: PUC-MG São Gabriel  
-  Trancado (4/5 períodos concluídos).  
-* Técnico em Instrumentação  
+  Trancado (4/5 períodos concluídos).
+- Técnico em Instrumentação  
   Escola SENAI-SP Santos-SP  
   Concluído em: Dezembro de 2015\.
 
@@ -29,12 +29,12 @@ Formação técnica em planejamento e gestão em tecnologia da informação pelo
 
 **Experiência**
 
-* Desenvolvedor de software – WinWin  
+- Desenvolvedor de software – WinWin  
   Desenvolvi aplicativos para Android e iOS, focados em marketing, utilizando o Unity3D, com implementação de recursos de Realidade Aumentada (AR) e geolocalização.  
-  Período: 07/2017 – 01/2019  
-* Desenvolvedor de software – KRIATIVAR  
+  Período: 07/2017 – 01/2019
+- Desenvolvedor de software – KRIATIVAR  
   Implementei aplicativos móveis e web por meio do Unity3D, com foco na criação de soluções educacionais.  
-  Período: 01/2019 – 12/2022  
-* Desenvolvedor de software – Freelance  
+  Período: 01/2019 – 12/2022
+- Desenvolvedor de software – Freelance  
   Criei aplicativos de Realidade Aumentada/Virtual, módulos de treinamento e ferramentas promocionais para clientes variados.  
   Período: 01/2016 – Atual

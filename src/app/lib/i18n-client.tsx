@@ -1,7 +1,14 @@
-'use client';
+"use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { DEFAULT_LOCALE, Locale, normalizeLocale, translate } from './i18n';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { DEFAULT_LOCALE, Locale, normalizeLocale, translate } from "./i18n";
 
 type TranslationContextValue = {
   locale: Locale;
@@ -12,7 +19,8 @@ type TranslationContextValue = {
 const TranslationContext = createContext<TranslationContextValue>({
   locale: DEFAULT_LOCALE,
   setLocale: () => {},
-  t: (key: string, fallback?: string) => translate(DEFAULT_LOCALE, key, fallback),
+  t: (key: string, fallback?: string) =>
+    translate(DEFAULT_LOCALE, key, fallback),
 });
 
 export function TranslationProvider({
@@ -25,7 +33,10 @@ export function TranslationProvider({
   const [locale, setLocale] = useState<Locale>(normalizeLocale(initialLocale));
 
   useEffect(() => {
-    const stored = typeof window !== 'undefined' ? window.localStorage.getItem('lang') : null;
+    const stored =
+      typeof window !== "undefined"
+        ? window.localStorage.getItem("lang")
+        : null;
     const normalized = normalizeLocale(stored);
     if (normalized !== locale) {
       setLocale(normalized);
@@ -34,13 +45,16 @@ export function TranslationProvider({
   }, []);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    window.localStorage.setItem('lang', locale);
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem("lang", locale);
     document.cookie = `lang=${locale}; path=/; max-age=${60 * 60 * 24 * 365}`;
     document.documentElement.lang = locale;
   }, [locale]);
 
-  const t = useCallback((key: string, fallback?: string) => translate(locale, key, fallback), [locale]);
+  const t = useCallback(
+    (key: string, fallback?: string) => translate(locale, key, fallback),
+    [locale],
+  );
 
   const value = useMemo<TranslationContextValue>(
     () => ({
@@ -51,7 +65,11 @@ export function TranslationProvider({
     [locale, t],
   );
 
-  return <TranslationContext.Provider value={value}>{children}</TranslationContext.Provider>;
+  return (
+    <TranslationContext.Provider value={value}>
+      {children}
+    </TranslationContext.Provider>
+  );
 }
 
 export function useTranslation() {

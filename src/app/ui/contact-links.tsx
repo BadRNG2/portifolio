@@ -1,7 +1,9 @@
 import { FaLinkedin, FaEnvelope, FaWhatsapp } from "react-icons/fa";
 
 const whatsappNumber = "5531997594945"; // digits only
-const whatsappMessage = encodeURIComponent("Olá! Quero falar sobre seu portfólio.");
+const whatsappMessage = encodeURIComponent(
+  "Olá! Quero falar sobre seu portfólio.",
+);
 const whatsappHref = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
 
 export default function ContactLinks() {

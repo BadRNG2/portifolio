@@ -26,15 +26,23 @@ export function ProjectCard({ entry }: { entry: PortfolioEntry }) {
         onKeyDown={handleKeyDown}
         className="group flex h-full max-h-[78vh] flex-col overflow-hidden rounded-lg border bg-white p-4 shadow-md transition duration-150 hover:-translate-y-0 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 dark:border-zinc-800 dark:bg-zinc-900/70"
       >
-        <h2 className="mb-3 line-clamp-2 text-xl font-bold leading-tight">{entry.title}</h2>
-        {entry.mediaUrl && <ProjectMedia url={entry.mediaUrl} title={entry.title} t={t} />}
-        <p className="mb-2 line-clamp-3 text-sm text-zinc-700 dark:text-zinc-300">{entry.description}</p>
+        <h2 className="mb-3 line-clamp-2 text-xl font-bold leading-tight">
+          {entry.title}
+        </h2>
+        {entry.mediaUrl && (
+          <ProjectMedia url={entry.mediaUrl} title={entry.title} t={t} />
+        )}
+        <p className="mb-2 line-clamp-3 text-sm text-zinc-700 dark:text-zinc-300">
+          {entry.description}
+        </p>
         <span className="mt-auto text-xs font-semibold text-blue-600 opacity-0 transition group-hover:opacity-100 dark:text-blue-300">
           {t("project.openFull")}
         </span>
       </div>
 
-      {open && <ProjectDialog entry={entry} onClose={() => setOpen(false)} t={t} />}
+      {open && (
+        <ProjectDialog entry={entry} onClose={() => setOpen(false)} t={t} />
+      )}
     </>
   );
 }
@@ -81,7 +89,9 @@ function ProjectMedia({
 
   if (kind === "video") {
     return (
-      <div className={`${variant === "card" ? "mb-4" : "mb-2"} overflow-hidden rounded-lg bg-black`}>
+      <div
+        className={`${variant === "card" ? "mb-4" : "mb-2"} overflow-hidden rounded-lg bg-black`}
+      >
         <video
           className={`${variant === "dialog" ? "max-h-[75vh] w-full object-contain" : "max-h-[50vh] w-full object-contain"} rounded-lg`}
           src={url}
@@ -96,7 +106,9 @@ function ProjectMedia({
 
   // image
   return (
-    <div className={`${variant === "card" ? "mb-4" : "mb-2"} overflow-hidden rounded-lg bg-black/5 dark:bg-white/5`}>
+    <div
+      className={`${variant === "card" ? "mb-4" : "mb-2"} overflow-hidden rounded-lg bg-black/5 dark:bg-white/5`}
+    >
       <img
         src={url}
         alt={title}
@@ -108,7 +120,15 @@ function ProjectMedia({
   );
 }
 
-function ProjectDialog({ entry, onClose, t }: { entry: PortfolioEntry; onClose: () => void; t: (key: string, fallback?: string) => string }) {
+function ProjectDialog({
+  entry,
+  onClose,
+  t,
+}: {
+  entry: PortfolioEntry;
+  onClose: () => void;
+  t: (key: string, fallback?: string) => string;
+}) {
   const hasCategories = entry.projectCategories?.length;
   const hasTechnologies = entry.technologies?.length;
 
@@ -132,7 +152,14 @@ function ProjectDialog({ entry, onClose, t }: { entry: PortfolioEntry; onClose: 
 
         <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="flex flex-col gap-3">
-            {entry.mediaUrl && <ProjectMedia url={entry.mediaUrl} title={entry.title} variant="dialog" t={t} />}
+            {entry.mediaUrl && (
+              <ProjectMedia
+                url={entry.mediaUrl}
+                title={entry.title}
+                variant="dialog"
+                t={t}
+              />
+            )}
           </div>
 
           <div className="flex flex-col gap-4">
@@ -140,10 +167,14 @@ function ProjectDialog({ entry, onClose, t }: { entry: PortfolioEntry; onClose: 
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600 dark:text-blue-300">
                 {t("project.highlight")}
               </p>
-              <h2 className="mt-1 text-2xl font-bold leading-snug text-zinc-900 dark:text-zinc-50">{entry.title}</h2>
+              <h2 className="mt-1 text-2xl font-bold leading-snug text-zinc-900 dark:text-zinc-50">
+                {entry.title}
+              </h2>
             </div>
 
-            <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{entry.description}</p>
+            <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+              {entry.description}
+            </p>
 
             {hasCategories ? (
               <div className="flex flex-wrap gap-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
@@ -179,9 +210,14 @@ function ProjectDialog({ entry, onClose, t }: { entry: PortfolioEntry; onClose: 
 
 function getAspectRatioClass(url: string) {
   const normalized = url.toLowerCase();
-  const isPortrait = ["9x16", "9-16", "9_16", "vertical", "portrait", "shorts"].some((token) =>
-    normalized.includes(token)
-  );
+  const isPortrait = [
+    "9x16",
+    "9-16",
+    "9_16",
+    "vertical",
+    "portrait",
+    "shorts",
+  ].some((token) => normalized.includes(token));
 
   return isPortrait ? "aspect-[9/16]" : "aspect-video";
 }

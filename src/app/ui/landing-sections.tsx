@@ -46,7 +46,6 @@ export function LandingSections({ featured }: { featured: PortfolioEntry[] }) {
         viewport={viewportSettings}
         className="relative flex min-h-screen snap-start flex-col items-center justify-center overflow-hidden p-6 text-center shadow-xl dark:border-zinc-800 dark:from-zinc-900/60 dark:via-zinc-900/70 dark:to-blue-950/40"
       >
-        
         <div className="relative z-10 flex flex-col items-center">
           <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-300">
             {t("hero.badge")}
@@ -61,7 +60,9 @@ export function LandingSections({ featured }: { featured: PortfolioEntry[] }) {
             {t("hero.description")}
           </p>
           <div className="mt-6 flex flex-col items-center gap-2 text-blue-700/90 dark:text-blue-200/80">
-            <p className="text-xs font-semibold uppercase tracking-[0.28em]">{t("hero.scrollHint")}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.28em]">
+              {t("hero.scrollHint")}
+            </p>
             <FaChevronDown className="h-5 w-5 animate-bounce" aria-hidden />
           </div>
         </div>
@@ -78,7 +79,10 @@ export function LandingSections({ featured }: { featured: PortfolioEntry[] }) {
         <div className="w-full rounded-2xl border border-zinc-200 bg-white/80 p-6 shadow-lg backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/70">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <FaLaptopCode className="h-6 w-6 text-blue-600 dark:text-blue-300" aria-hidden />
+              <FaLaptopCode
+                className="h-6 w-6 text-blue-600 dark:text-blue-300"
+                aria-hidden
+              />
               <div>
                 <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600 dark:text-blue-300">
                   {t("overview.badge")}
@@ -90,14 +94,18 @@ export function LandingSections({ featured }: { featured: PortfolioEntry[] }) {
               href="/resume"
               className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:underline dark:text-blue-300"
             >
-              {t("overview.link")} <FaArrowRight className="h-4 w-4" aria-hidden />
+              {t("overview.link")}{" "}
+              <FaArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
 
           <div className="mt-6 flex flex-col gap-4 text-sm text-zinc-700 dark:text-zinc-300">
             <div className="rounded-xl border border-zinc-100 bg-white/70 p-4 leading-relaxed dark:border-zinc-800/70 dark:bg-zinc-900/60">
               <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                <FaVrCardboard className="h-5 w-5 text-blue-600 dark:text-blue-300" aria-hidden />
+                <FaVrCardboard
+                  className="h-5 w-5 text-blue-600 dark:text-blue-300"
+                  aria-hidden
+                />
                 {t("resumePage.summaryHeading")}
               </div>
               <p className="mt-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
@@ -119,7 +127,10 @@ export function LandingSections({ featured }: { featured: PortfolioEntry[] }) {
         <div className="w-full rounded-2xl border border-zinc-200 bg-white/80 p-6 shadow-lg backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/70">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <FaLaptopCode className="h-6 w-6 text-blue-600 dark:text-blue-300" aria-hidden />
+              <FaLaptopCode
+                className="h-6 w-6 text-blue-600 dark:text-blue-300"
+                aria-hidden
+              />
               <div>
                 <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600 dark:text-blue-300">
                   {t("skills.badge")}
@@ -128,30 +139,45 @@ export function LandingSections({ featured }: { featured: PortfolioEntry[] }) {
             </div>
           </div>
 
-            <div className="mt-6 flex flex-col gap-4 text-sm text-zinc-700 dark:text-zinc-300">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="mt-6 flex flex-col gap-4 text-sm text-zinc-700 dark:text-zinc-300">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-zinc-100 bg-white/70 p-4 dark:border-zinc-800/70 dark:bg-zinc-900/60">
                 <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                  <FaLaptopCode className="h-5 w-5 text-blue-600 dark:text-blue-300" aria-hidden />
+                  <FaLaptopCode
+                    className="h-5 w-5 text-blue-600 dark:text-blue-300"
+                    aria-hidden
+                  />
                   {t("skills.stack.title")}
                 </div>
-                <p className="mt-1 text-sm leading-relaxed">{t("skills.stack.body")}</p>
+                <p className="mt-1 text-sm leading-relaxed">
+                  {t("skills.stack.body")}
+                </p>
               </div>
 
               <div className="rounded-xl border border-zinc-100 bg-white/70 p-4 dark:border-zinc-800/70 dark:bg-zinc-900/60">
                 <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                  <FaGraduationCap className="h-5 w-5 text-blue-600 dark:text-blue-300" aria-hidden />
+                  <FaGraduationCap
+                    className="h-5 w-5 text-blue-600 dark:text-blue-300"
+                    aria-hidden
+                  />
                   {t("skills.education.title")}
                 </div>
-                <p className="mt-1 text-sm leading-relaxed">{t("skills.education.body")}</p>
+                <p className="mt-1 text-sm leading-relaxed">
+                  {t("skills.education.body")}
+                </p>
               </div>
 
               <div className="rounded-xl border border-zinc-100 bg-white/70 p-4 dark:border-zinc-800/70 dark:bg-zinc-900/60">
                 <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                  <FaAward className="h-5 w-5 text-blue-600 dark:text-blue-300" aria-hidden />
+                  <FaAward
+                    className="h-5 w-5 text-blue-600 dark:text-blue-300"
+                    aria-hidden
+                  />
                   {t("skills.achievements.title")}
                 </div>
-                <p className="mt-1 text-sm leading-relaxed">{t("skills.achievements.body")}</p>
+                <p className="mt-1 text-sm leading-relaxed">
+                  {t("skills.achievements.body")}
+                </p>
               </div>
             </div>
           </div>
@@ -211,9 +237,13 @@ export function LandingSections({ featured }: { featured: PortfolioEntry[] }) {
           <div className="flex flex-col gap-4 text-center">
             <div className="flex items-center justify-center gap-3 text-blue-700 dark:text-blue-200">
               <FaProjectDiagram className="h-7 w-7" aria-hidden />
-              <p className="text-sm font-semibold uppercase tracking-[0.2em]">{t("cases.cta.badge")}</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.2em]">
+                {t("cases.cta.badge")}
+              </p>
             </div>
-            <h3 className="text-3xl font-bold text-zinc-900 dark:text-zinc-50">{t("cases.cta.title")}</h3>
+            <h3 className="text-3xl font-bold text-zinc-900 dark:text-zinc-50">
+              {t("cases.cta.title")}
+            </h3>
             <p className="mx-auto max-w-3xl text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
               {t("cases.cta.body")}
             </p>
@@ -222,13 +252,15 @@ export function LandingSections({ featured }: { featured: PortfolioEntry[] }) {
                 href="/projects"
                 className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
               >
-                {t("cases.cta.projects")} <FaArrowRight className="h-4 w-4" aria-hidden />
+                {t("cases.cta.projects")}{" "}
+                <FaArrowRight className="h-4 w-4" aria-hidden />
               </Link>
               <Link
                 href="/resume"
                 className="inline-flex items-center gap-2 rounded-full border border-blue-200 px-5 py-3 text-sm font-semibold text-blue-700 transition hover:-translate-y-0.5 hover:border-blue-300 hover:text-blue-800 dark:border-blue-900 dark:text-blue-200 dark:hover:border-blue-700"
               >
-                {t("cases.cta.resume")} <FaArrowRight className="h-4 w-4" aria-hidden />
+                {t("cases.cta.resume")}{" "}
+                <FaArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </div>
           </div>

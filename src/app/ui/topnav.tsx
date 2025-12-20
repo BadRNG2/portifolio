@@ -1,24 +1,25 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useState } from 'react';
-import clsx from 'clsx';
-import { useTranslation } from '@/app/lib/i18n-client';
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import clsx from "clsx";
+import { useTranslation } from "@/app/lib/i18n-client";
 
 const links = [
-  { key: 'nav.home', href: '/' },
-  { key: 'nav.projects', href: '/projects' },
-  { key: 'nav.resume', href: '/resume' },
+  { key: "nav.home", href: "/" },
+  { key: "nav.projects", href: "/projects" },
+  { key: "nav.resume", href: "/resume" },
 ];
 
 export default function TopNav() {
   const pathname = usePathname();
   const { t, locale, setLocale } = useTranslation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const currentTitleKey = links.find((link) => link.href === pathname)?.key ?? 'nav.brand';
+  const currentTitleKey =
+    links.find((link) => link.href === pathname)?.key ?? "nav.brand";
 
-  const toggleLocale = (next: 'pt' | 'en') => {
+  const toggleLocale = (next: "pt" | "en") => {
     if (next !== locale) setLocale(next);
   };
 
@@ -31,15 +32,32 @@ export default function TopNav() {
           <button
             type="button"
             onClick={() => setIsMenuOpen((open) => !open)}
-            aria-label={isMenuOpen ? t('nav.close') : t('nav.menu')}
+            aria-label={isMenuOpen ? t("nav.close") : t("nav.menu")}
             aria-expanded={isMenuOpen}
             className="flex h-11 w-11 items-center justify-center rounded-md border border-white/20 text-white transition hover:border-white/60 hover:bg-white/10 md:hidden"
           >
-            <span className="sr-only">{isMenuOpen ? t('nav.close') : t('nav.menu')}</span>
+            <span className="sr-only">
+              {isMenuOpen ? t("nav.close") : t("nav.menu")}
+            </span>
             <div className="flex flex-col items-center gap-1.5">
-              <span className={clsx('block h-0.5 w-6 rounded-full bg-white transition', isMenuOpen && 'translate-y-1 rotate-45')}></span>
-              <span className={clsx('block h-0.5 w-6 rounded-full bg-white transition', isMenuOpen && 'opacity-0')}></span>
-              <span className={clsx('block h-0.5 w-6 rounded-full bg-white transition', isMenuOpen && '-translate-y-1 -rotate-45')}></span>
+              <span
+                className={clsx(
+                  "block h-0.5 w-6 rounded-full bg-white transition",
+                  isMenuOpen && "translate-y-1 rotate-45",
+                )}
+              ></span>
+              <span
+                className={clsx(
+                  "block h-0.5 w-6 rounded-full bg-white transition",
+                  isMenuOpen && "opacity-0",
+                )}
+              ></span>
+              <span
+                className={clsx(
+                  "block h-0.5 w-6 rounded-full bg-white transition",
+                  isMenuOpen && "-translate-y-1 -rotate-45",
+                )}
+              ></span>
             </div>
           </button>
 
@@ -54,9 +72,9 @@ export default function TopNav() {
               key={link.key}
               href={link.href}
               className={clsx(
-                'whitespace-nowrap rounded-md px-3 py-2 text-base font-semibold transition duration-200 hover:bg-sky-100 hover:text-blue-600',
+                "whitespace-nowrap rounded-md px-3 py-2 text-base font-semibold transition duration-200 hover:bg-sky-100 hover:text-blue-600",
                 {
-                  'bg-white text-black': pathname === link.href,
+                  "bg-white text-black": pathname === link.href,
                 },
               )}
             >
@@ -66,7 +84,7 @@ export default function TopNav() {
         </div>
 
         <div className="hidden shrink-0 items-center gap-1 rounded-full border border-white/20 bg-white/10 p-1 text-[11px] font-semibold uppercase text-white shadow-sm md:flex">
-          {(['pt', 'en'] as const).map((code) => {
+          {(["pt", "en"] as const).map((code) => {
             const active = locale === code;
             return (
               <button
@@ -75,8 +93,10 @@ export default function TopNav() {
                 onClick={() => toggleLocale(code)}
                 aria-pressed={active}
                 className={clsx(
-                  'min-w-[38px] rounded-full px-2.5 py-1 transition duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white hover:-translate-y-0.5 active:scale-95',
-                  active ? 'bg-white text-zinc-900 shadow' : 'bg-transparent text-white/80 hover:text-white',
+                  "min-w-[38px] rounded-full px-2.5 py-1 transition duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white hover:-translate-y-0.5 active:scale-95",
+                  active
+                    ? "bg-white text-zinc-900 shadow"
+                    : "bg-transparent text-white/80 hover:text-white",
                 )}
               >
                 {t(`nav.${code}`)}
@@ -87,7 +107,7 @@ export default function TopNav() {
 
         <div className="flex items-center gap-2 md:hidden">
           <div className="flex items-center gap-1 rounded-full border border-white/20 bg-white/10 p-1 text-[11px] font-semibold uppercase text-white shadow-sm">
-            {(['pt', 'en'] as const).map((code) => {
+            {(["pt", "en"] as const).map((code) => {
               const active = locale === code;
               return (
                 <button
@@ -96,8 +116,10 @@ export default function TopNav() {
                   onClick={() => toggleLocale(code)}
                   aria-pressed={active}
                   className={clsx(
-                    'min-w-[36px] rounded-full px-2.5 py-1 transition duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white hover:-translate-y-0.5 active:scale-95',
-                    active ? 'bg-white text-zinc-900 shadow' : 'bg-transparent text-white/80 hover:text-white',
+                    "min-w-[36px] rounded-full px-2.5 py-1 transition duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white hover:-translate-y-0.5 active:scale-95",
+                    active
+                      ? "bg-white text-zinc-900 shadow"
+                      : "bg-transparent text-white/80 hover:text-white",
                   )}
                 >
                   {t(`nav.${code}`)}
@@ -116,8 +138,9 @@ export default function TopNav() {
                   href={link.href}
                   onClick={closeMenu}
                   className={clsx(
-                    'flex items-center justify-between rounded-lg px-3 py-2 text-base font-semibold text-white transition hover:bg-white/10',
-                    pathname === link.href && 'bg-white text-zinc-900 hover:bg-white',
+                    "flex items-center justify-between rounded-lg px-3 py-2 text-base font-semibold text-white transition hover:bg-white/10",
+                    pathname === link.href &&
+                      "bg-white text-zinc-900 hover:bg-white",
                   )}
                 >
                   <span>{t(link.key)}</span>
@@ -126,7 +149,7 @@ export default function TopNav() {
               ))}
             </div>
             <div className="mt-3 flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 p-1 text-[11px] font-semibold uppercase text-white">
-              {(['pt', 'en'] as const).map((code) => {
+              {(["pt", "en"] as const).map((code) => {
                 const active = locale === code;
                 return (
                   <button
@@ -138,8 +161,10 @@ export default function TopNav() {
                     }}
                     aria-pressed={active}
                     className={clsx(
-                      'min-w-[44px] rounded-full px-3 py-1 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white',
-                      active ? 'bg-white text-zinc-900 shadow' : 'bg-transparent text-white/80 hover:text-white',
+                      "min-w-[44px] rounded-full px-3 py-1 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white",
+                      active
+                        ? "bg-white text-zinc-900 shadow"
+                        : "bg-transparent text-white/80 hover:text-white",
                     )}
                   >
                     {t(`nav.${code}`)}

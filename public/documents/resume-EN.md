@@ -12,13 +12,13 @@ Technical degree in IT, Technical degree in instrumentation, Incomplete bachelor
 
 **Academic Background**
 
-* Technical Degree in IT Planning and Management  
+- Technical Degree in IT Planning and Management  
   School: CEFET-MG Campus V, Divinópolis-MG  
-  Completed: December 2008\.  
-* Bachelor of Technology in Digital Games (Incomplete)  
+  Completed: December 2008\.
+- Bachelor of Technology in Digital Games (Incomplete)  
   School: PUC-MG São Gabriel  
-  Dropped out (4/5 semesters completed).  
-* Technical Degree in Instrumentation  
+  Dropped out (4/5 semesters completed).
+- Technical Degree in Instrumentation  
   School: SENAI-SP, Santos-SP  
   Completed: December 2015\.
 
@@ -31,12 +31,12 @@ Technical degree in IT, Technical degree in instrumentation, Incomplete bachelor
 
 **Work Experience**
 
-* Software Developer \- WinWin  
+- Software Developer \- WinWin  
   Built marketing-focused Android/iOS apps with Unity3D (AR \+ geolocation features).  
-  Period: 07/2017 \- 01/2019  
-* Software Developer \- KRIATIVAR  
+  Period: 07/2017 \- 01/2019
+- Software Developer \- KRIATIVAR  
   Developed mobile and web applications using Unity3D, primarily for educational solutions.  
-  Period: 01/2019 \- 12/2022  
-* Software Developer \- Freelance  
+  Period: 01/2019 \- 12/2022
+- Software Developer \- Freelance  
   AR/VR apps, training modules, and promotional tools for varied clients.  
   Period: 01/2016 \- Present

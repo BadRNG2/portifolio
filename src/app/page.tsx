@@ -10,7 +10,10 @@ function pickRandom(entries: PortfolioEntry[], count: number) {
 export default async function Page() {
   const allEntries = await getPortfolioEntries({ sort: "priority" });
   const highPriority = allEntries.filter((entry) => entry.priority === "alta");
-  const featured = highPriority.length > 0 ? pickRandom(highPriority, 3) : pickRandom(allEntries, 3);
+  const featured =
+    highPriority.length > 0
+      ? pickRandom(highPriority, 3)
+      : pickRandom(allEntries, 3);
 
   return <LandingSections featured={featured} />;
 }

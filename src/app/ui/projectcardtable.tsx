@@ -1,6 +1,4 @@
-import {
-    getPortfolioEntriesByPage
-} from "@/app/lib/data";
+import { getPortfolioEntriesByPage } from "@/app/lib/data";
 import { ProjectCard } from "./projectcard";
 import { PortfolioFilters } from "@/app/lib/definitions";
 

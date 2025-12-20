@@ -18,9 +18,7 @@ export default async function Page(props: {
         <ProjectCardTable query={{}} currentPage={currentPage} />
       </Suspense>
       <Suspense fallback={null}>
-        <Pagination
-          totalPages={await getPortfolioEntriesPages({})}
-        />
+        <Pagination totalPages={await getPortfolioEntriesPages({})} />
       </Suspense>
     </div>
   );

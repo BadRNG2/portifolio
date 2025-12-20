@@ -17,7 +17,8 @@ export const portfolioSeed: PortfolioEntry[] = [
     id: 10,
     title: "Apresentação Neostrata",
     mediaUrl: "https://badrng.net/Portifolio/Videos/ApresentacaoNeostrata.mp4",
-    description: "Interatividade AR usada em apresentação dos produtos em feira",
+    description:
+      "Interatividade AR usada em apresentação dos produtos em feira",
     technologies: ["Unity", "C#"],
     projectType: "personal",
     projectCategories: ["web", "feira"],
@@ -105,7 +106,8 @@ export const portfolioSeed: PortfolioEntry[] = [
     id: 17,
     title: "AR Congresso diretores UNOi",
     mediaUrl: "https://youtu.be/R2XE6TFIw8Q",
-    description: "Projeto que adiciona um layer AR em itens expostos para fins educativos.",
+    description:
+      "Projeto que adiciona um layer AR em itens expostos para fins educativos.",
     technologies: [],
     projectType: "personal",
     projectCategories: ["ar", "feira"],
@@ -117,7 +119,8 @@ export const portfolioSeed: PortfolioEntry[] = [
     id: 18,
     title: "Demo Finger Tracking com Leap Motion",
     mediaUrl: "https://youtube.com/shorts/l4GThrHpw-4",
-    description: "Demo de interatividade VR utilizando Finger tracking Leap Motion com óculos CardBoard",
+    description:
+      "Demo de interatividade VR utilizando Finger tracking Leap Motion com óculos CardBoard",
     technologies: ["Unity", "C#", "Leap Motion"],
     projectType: "personal",
     projectCategories: ["vr"],
@@ -193,7 +196,8 @@ export const portfolioSeed: PortfolioEntry[] = [
     id: 24,
     title: "Interação Hotmart",
     mediaUrl: "https://badrng.net/Portifolio/Videos/HotmartLigar.mp4",
-    description: "Projeto interativo rápido para feira com sorteio de brindes e controle de estoque",
+    description:
+      "Projeto interativo rápido para feira com sorteio de brindes e controle de estoque",
     technologies: ["Unity", "C#"],
     projectType: "personal",
     projectCategories: ["feira"],
@@ -205,7 +209,8 @@ export const portfolioSeed: PortfolioEntry[] = [
     id: 25,
     title: "LEDMAN",
     mediaUrl: "https://badrng.net/Portifolio/Videos/LEDMAN.mp4",
-    description: "Jogo estilo PAC-MAN onde o usuário utiliza o próprio celular para jogar",
+    description:
+      "Jogo estilo PAC-MAN onde o usuário utiliza o próprio celular para jogar",
     technologies: ["Unity", "C#"],
     projectType: "personal",
     projectCategories: ["web", "feira"],
@@ -217,7 +222,8 @@ export const portfolioSeed: PortfolioEntry[] = [
     id: 26,
     title: "Livro da Verdade",
     mediaUrl: "https://badrng.net/Portifolio/Videos/LivroDaVerdade.mp4",
-    description: "Projeto de AR visando adicionar interatividade a livros infantis.",
+    description:
+      "Projeto de AR visando adicionar interatividade a livros infantis.",
     technologies: [],
     projectType: "personal",
     projectCategories: ["ar", "app"],
@@ -268,7 +274,8 @@ export const portfolioSeed: PortfolioEntry[] = [
     id: 30,
     title: "Nina a Bailarina",
     mediaUrl: "https://badrng.net/Portifolio/Videos/NinaBailarina2.mp4",
-    description: "O projeto adiciona interação por meio de realidade aumentada a um quebra-cabeças",
+    description:
+      "O projeto adiciona interação por meio de realidade aumentada a um quebra-cabeças",
     technologies: ["Unity", "C#", "EasyAR"],
     projectType: "personal",
     projectCategories: ["ar", "app"],
@@ -293,7 +300,8 @@ export const portfolioSeed: PortfolioEntry[] = [
     id: 32,
     title: "RA Alvaro",
     mediaUrl: "https://badrng.net/Portifolio/Videos/RA_Alvaro.mp4",
-    description: "Layer de realidade aumentada utilizando tablet para apresentação interativa sobre os serviços",
+    description:
+      "Layer de realidade aumentada utilizando tablet para apresentação interativa sobre os serviços",
     technologies: ["Unity", "C#"],
     projectType: "personal",
     projectCategories: ["ar", "feira"],
@@ -317,7 +325,8 @@ export const portfolioSeed: PortfolioEntry[] = [
     id: 34,
     title: "Video em RA",
     mediaUrl: "https://badrng.net/Portifolio/Videos/RA_VideoChroma.mp4",
-    description: "Demo para demonstrar utilização de RA para levar videos com efeitos a casa de usuários",
+    description:
+      "Demo para demonstrar utilização de RA para levar videos com efeitos a casa de usuários",
     technologies: [],
     projectType: "personal",
     projectCategories: ["web", "ar"],
@@ -329,7 +338,8 @@ export const portfolioSeed: PortfolioEntry[] = [
     id: 35,
     title: "Coleção - Video em RA",
     mediaUrl: "https://badrng.net/Portifolio/Videos/RealidadeAumentada.mp4",
-    description: "Montagem de videos em RA com chroma e elementos 3D alinhados com o vídeo",
+    description:
+      "Montagem de videos em RA com chroma e elementos 3D alinhados com o vídeo",
     technologies: ["Unity", "C#"],
     projectType: "personal",
     projectCategories: ["web", "ar"],
@@ -341,7 +351,8 @@ export const portfolioSeed: PortfolioEntry[] = [
     id: 36,
     title: "Realidade Mista GLP",
     mediaUrl: "https://badrng.net/Portifolio/Videos/RealidadeMistaGLP.mp4",
-    description: "Projeto de realidade mista para apresentação interativa em feira",
+    description:
+      "Projeto de realidade mista para apresentação interativa em feira",
     technologies: ["Unity", "C#", "Quest3", "Finger Tracking"],
     projectType: "personal",
     projectCategories: ["vr", "feira"],
@@ -353,7 +364,8 @@ export const portfolioSeed: PortfolioEntry[] = [
     id: 37,
     title: "Realidade Virtual com Finger Tracking",
     mediaUrl: "https://badrng.net/Portifolio/Videos/RealidadeVirtual.mp4",
-    description: "Projeto antigo de apresentação utilizando realidade virtual e interação via finger tracking com Leap Motion",
+    description:
+      "Projeto antigo de apresentação utilizando realidade virtual e interação via finger tracking com Leap Motion",
     technologies: ["Unity", "C#", "Leap Motion"],
     projectType: "personal",
     projectCategories: ["vr", "feira"],
@@ -428,7 +440,8 @@ export const portfolioSeed: PortfolioEntry[] = [
     id: 43,
     title: "Treinamento VR Vallourec",
     mediaUrl: "https://badrng.net/Portifolio/Videos/TreinamentoVR.mp4",
-    description: "Projeto para treinar funcionários em identificar diferentes tipos de defeitos",
+    description:
+      "Projeto para treinar funcionários em identificar diferentes tipos de defeitos",
     technologies: [],
     projectType: "personal",
     projectCategories: ["vr"],
@@ -464,7 +477,8 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 46,
     title: "Velocidade maxima Vaccinar",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/VacinarVelocidadeMaxima.mp4",
+    mediaUrl:
+      "https://badrng.net/Portifolio/Videos/VacinarVelocidadeMaxima.mp4",
     description:
       "Projeto VR com Finger Tracking onde o usuário participa de uma corrida no estilo F1 controlando o carro com as mãos",
     technologies: ["Unity", "C#", "Quest3", "Finger Tracking"],
@@ -491,7 +505,8 @@ export const portfolioSeed: PortfolioEntry[] = [
     id: 48,
     title: "Appian Safety Day 2024",
     mediaUrl: "https://youtu.be/5mcO7osDOtU",
-    description: "Conjunto de 4 minigames inspirados nas olimpíadas com tema de segurança",
+    description:
+      "Conjunto de 4 minigames inspirados nas olimpíadas com tema de segurança",
     technologies: [],
     projectType: "web",
     projectCategories: ["web"],
@@ -503,7 +518,8 @@ export const portfolioSeed: PortfolioEntry[] = [
     id: 49,
     title: "Samarco 360",
     mediaUrl: "https://youtu.be/gSJYT4qecLY",
-    description: "Tour virtual 360 com opção de utilizar em mobile, cardoard e oculus quest",
+    description:
+      "Tour virtual 360 com opção de utilizar em mobile, cardoard e oculus quest",
     technologies: [],
     projectType: "vr",
     projectCategories: ["web"],
