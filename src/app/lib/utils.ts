@@ -30,3 +30,20 @@ export const generatePagination = (currentPage: number, totalPages: number) => {
     totalPages,
   ];
 };
+
+export function getMediaType(url: string) {
+  const lower = url.toLowerCase();
+  if (/(youtube\.com|youtu\.be)/.test(lower)) return "youtube";
+  if (/\.(mp4|webm|ogg|mov)(\?|$)/.test(lower)) return "video";
+  if (/\.(png|jpe?g|gif|webp|avif|svg)(\?|$)/.test(lower)) return "image";
+  return undefined;
+}
+
+export function toYouTubeEmbed(url: string) {
+  // Handles both youtube.com/watch?v= and youtu.be/<id>
+  const idMatch =
+    url.match(/[?&]v=([^&]+)/)?.[1] || // standard watch
+    url.match(/youtu\.be\/([^?&]+)/)?.[1] || // short share
+    url.match(/youtube\.com\/shorts\/([^?&]+)/)?.[1]; // shorts
+  return idMatch ? `https://www.youtube.com/embed/${idMatch}` : url;
+}

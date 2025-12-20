@@ -21,3 +21,14 @@ export interface PortfolioFilters {
 	limit?: number;
 	sort?: "priority" | "date";
 }
+
+
+export type PortfolioEntryTable = {
+  id : number;
+  title : string;
+  mediaUrl : string;
+  description : string;
+  technologies : string[];
+  projectType : ProjectType;
+  priority : Priority;
+}

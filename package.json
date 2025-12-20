@@ -15,8 +15,8 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
-    "@tanstack/react-query": "^5.90.12",
     "@prisma/client": "^5.22.0",
+    "@tanstack/react-query": "^5.90.12",
     "axios": "^1.13.2",
     "classnames": "^2.5.1",
     "clsx": "^2.1.1",
@@ -41,8 +41,8 @@
     "postcss-preset-env": "^10.5.0",
     "prettier": "^3.7.4",
     "prisma": "^5.22.0",
-    "tsx": "^4.19.2",
     "tailwindcss": "^4",
+    "tsx": "^4.19.2",
     "typescript": "^5"
   },
   "prisma": {

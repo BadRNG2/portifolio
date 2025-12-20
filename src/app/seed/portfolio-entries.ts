@@ -4,7 +4,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 9,
     title: "10 Erros 3D",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/10Erros3D.mp4",
+    mediaUrl: "https://youtube.com/shorts/gMkZrbAAoaQ",
     description: "Jogo de 10 erros em 3D ressaltando erros em obras",
     technologies: ["Unity", "C#"],
     projectType: "personal",
@@ -78,7 +78,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 15,
     title: "AR Casa de Juscelino",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/Casa_Juscelino.mp4",
+    mediaUrl: "https://youtube.com/shorts/MppgHgD71FA",
     description:
       "Projeto para a Casa de Juscelino utilizando AR para os visitantes tirarem fotos com JK",
     technologies: ["Unity", "C#"],
@@ -91,7 +91,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 16,
     title: "CASE IH - Agrishow 2024",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/CaseIH_Agrishow2024.mp4",
+    mediaUrl: "https://youtube.com/shorts/604XOv0ZFiw",
     description:
       "Projeto VR para Quest 3 que utiliza de Spatial Anchors para adicionar interação via um tablet virtual e exibir características do trator. Controlável via controle ou com finger tracking.",
     technologies: ["Unity", "C#", "Quest3", "Spatial Anchors"],
@@ -104,7 +104,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 17,
     title: "AR Congresso diretores UNOi",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/CorpoHumano.mp4",
+    mediaUrl: "https://youtu.be/R2XE6TFIw8Q",
     description: "Projeto que adiciona um layer AR em itens expostos para fins educativos.",
     technologies: [],
     projectType: "personal",
@@ -116,7 +116,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 18,
     title: "Demo Finger Tracking com Leap Motion",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/DemoFingerTracking.mp4",
+    mediaUrl: "https://youtube.com/shorts/l4GThrHpw-4",
     description: "Demo de interatividade VR utilizando Finger tracking Leap Motion com óculos CardBoard",
     technologies: ["Unity", "C#", "Leap Motion"],
     projectType: "personal",
@@ -128,7 +128,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 19,
     title: "EasyPresence",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/EasyPresence.mp4",
+    mediaUrl: "https://youtu.be/QHl1mul_bqw",
     description:
       "Projeto de editor de apresentações holográficas onde o usuário pode adicionar elementos a um vídeo, preferencialmente com chromakey, e ajustar suas posições e tempos.\n\nMinhas contribuições: Criação da demo para prova de conceito e me juntei novamente no final da primeira versão (presente no vídeo) reimplementando a timeline além da lógica de edição dos assets.",
     technologies: ["Unity", "C#"],
@@ -141,7 +141,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 20,
     title: "Arte Embaixo D'agua",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/FundoDoMar.mp4",
+    mediaUrl: "https://youtube.com/shorts/kSRm4cXV_yo",
     description:
       "Projeto para utilização em shopping onde crianças podiam colorir diferentes tipos de peixes e escanear os mesmos para aparecerem no telão representando o aquário",
     technologies: ["Unity", "C#", "EasyAR"],
@@ -154,7 +154,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 21,
     title: "Games Multitelas",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/GamesMultitelas.mp4",
+    mediaUrl: "https://youtube.com/shorts/L8-8VrLtUiU",
     description:
       "Compilado de projetos desenvolvidos com a ideia do usuário interagir com interações expostas utilizando o próprio telefone como controle",
     technologies: ["Unity", "C#"],
@@ -167,7 +167,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 22,
     title: "Interações Sebrae",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/GamesPersonalizados.mp4",
+    mediaUrl: "https://youtube.com/shorts/tias0gNDick",
     description: "Jogos simples criados para feira do Sebrae",
     technologies: [],
     projectType: "personal",
@@ -241,7 +241,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 28,
     title: "Elos do Patrimônio - Apresentação com finger tracking",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/Museu_ApresentacaoFingertracking.mp4",
+    mediaUrl: "https://youtu.be/4jAEtUIPKe4",
     description:
       "Interação para exposição temporária onde o usuário controla a apresentação utilizando movimentos com a mão",
     technologies: ["Unity", "C#", "Leap Motion"],
@@ -490,7 +490,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 48,
     title: "Appian Safety Day 2024",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/AppianSafetyDay2024.mp4",
+    mediaUrl: "https://youtu.be/5mcO7osDOtU",
     description: "Conjunto de 4 minigames inspirados nas olimpíadas com tema de segurança",
     technologies: [],
     projectType: "web",
