@@ -1,6 +1,10 @@
 export type Locale = "pt" | "en";
 
-export type Messages = Record<string, string | Messages>;
+type MessageValue = string | MessageTree;
+export interface MessageTree {
+  [key: string]: MessageValue;
+}
+export type Messages = MessageTree;
 
 export const SUPPORTED_LOCALES: Locale[] = ["pt", "en"];
 export const DEFAULT_LOCALE: Locale = "pt";
