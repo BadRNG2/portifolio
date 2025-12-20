@@ -128,12 +128,6 @@ export function LandingSections({ featured }: { featured: PortfolioEntry[] }) {
                 <h2 className="text-2xl font-bold">What I bring to projects</h2>
               </div>
             </div>
-            <Link
-              href="/resume"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:underline dark:text-blue-300"
-            >
-              View full resume <FaArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
           </div>
 
             <div className="mt-6 flex flex-col gap-4 text-sm text-zinc-700 dark:text-zinc-300">
