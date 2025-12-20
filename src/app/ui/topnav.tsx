@@ -61,7 +61,7 @@ export default function TopNav() {
             </div>
           </button>
 
-          <span className="rounded-md px-2 py-1 text-base font-bold uppercase tracking-tight text-white">
+          <span className="rounded-md px-2 py-1 text-base font-bold uppercase tracking-tight text-white md:hidden">
             {t(currentTitleKey)}
           </span>
         </div>

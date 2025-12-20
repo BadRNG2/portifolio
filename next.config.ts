@@ -1,8 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   reactCompiler: true,
+  experimental: {
+    // Ensure the SQLite DB file is bundled with the server output for serverless runtimes
+    outputFileTracingIncludes: {
+      "*": ["./prisma/data/app.db"],
+    },
+  },
 };
 
 export default nextConfig;
