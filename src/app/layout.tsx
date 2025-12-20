@@ -1,8 +1,47 @@
+import type { Metadata } from "next";
 import "./globals.css";
 import Providers from "./providers";
 import TopNav from "@/app/ui/topnav";
 import ContactLinks from "@/app/ui/contact-links";
 import { DEFAULT_LOCALE } from "./lib/i18n";
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://badrng.net"),
+  title: {
+    default: "Marcos Pires · Portfolio",
+    template: "%s · Marcos Pires",
+  },
+  description:
+    "Portfolio de Marcos Pires: projetos em React, Next.js, TypeScript e soluções full-stack.",
+  keywords: [
+    "Marcos Pires",
+    "portfolio",
+    "React",
+    "Next.js",
+    "TypeScript",
+    "full-stack",
+    "desenvolvedor",
+  ],
+  openGraph: {
+    title: "Marcos Pires · Portfolio",
+    description:
+      "Projetos e estudos em React, Next.js, TypeScript e soluções full-stack por Marcos Pires.",
+    url: "https://badrng.net",
+    siteName: "Marcos Pires · Portfolio",
+    type: "website",
+    locale: "pt_BR",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Marcos Pires · Portfolio",
+    description:
+      "Projetos e estudos em React, Next.js, TypeScript e soluções full-stack por Marcos Pires.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
 
 export default function RootLayout({
   children,

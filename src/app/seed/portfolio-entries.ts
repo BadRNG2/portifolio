@@ -16,7 +16,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 10,
     title: "Apresentação Neostrata",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/ApresentacaoNeostrata.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/ApresentacaoNeostrata.mp4",
     description:
       "Interatividade AR usada em apresentação dos produtos em feira",
     technologies: ["Unity", "C#"],
@@ -29,7 +29,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 11,
     title: "Corrida Pecuária",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/Boizinho.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/Boizinho.mp4",
     description: "Jogo estilo infinit runner com variações de cenário",
     technologies: ["Unity", "C#"],
     projectType: "personal",
@@ -41,7 +41,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 12,
     title: "Um bonde passou aqui",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/BondeAR_EM.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/BondeAR_EM.mp4",
     description: "Projeto webAR desenvolvido para o jornal Estado de Minas",
     technologies: ["PlayCanvas"],
     projectType: "personal",
@@ -53,7 +53,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 13,
     title: "Caco O Palhaço",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/CacoOPalhaco.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/CacoOPalhaco.mp4",
     description:
       "Projeto de Realidade Aumentada adicionando interatividade a um quebra-cabeças para crianças",
     technologies: ["Unity", "C#", "EasyAR"],
@@ -66,7 +66,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 14,
     title: "Cafés de Minas",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/CafesDeMinas.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/CafesDeMinas.mp4",
     description:
       "Projeto interativo com 2 interações, simulação de preparar café utilizando Finger tracking e jogo multiplayer onde os jogadores usam o proprio telefone para controlar os personagem na aplicação rodando no telão.",
     technologies: ["Unity", "C#", "Leap Motion"],
@@ -182,7 +182,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 23,
     title: "Desafio Genyx",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/Genyx_VR_PlacasSolares.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/Genyx_VR_PlacasSolares.mp4",
     description:
       "Projeto VR onde o usuário utiliza as mãos para montar placas solares no telhado virtual com objetivo de ressaltar a ordem de montagem e os produtos utilizados",
     technologies: ["Unity", "C#", "Quest3", "Finger Tracking"],
@@ -195,7 +195,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 24,
     title: "Interação Hotmart",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/HotmartLigar.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/HotmartLigar.mp4",
     description:
       "Projeto interativo rápido para feira com sorteio de brindes e controle de estoque",
     technologies: ["Unity", "C#"],
@@ -208,7 +208,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 25,
     title: "LEDMAN",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/LEDMAN.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/LEDMAN.mp4",
     description:
       "Jogo estilo PAC-MAN onde o usuário utiliza o próprio celular para jogar",
     technologies: ["Unity", "C#"],
@@ -221,7 +221,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 26,
     title: "Livro da Verdade",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/LivroDaVerdade.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/LivroDaVerdade.mp4",
     description:
       "Projeto de AR visando adicionar interatividade a livros infantis.",
     technologies: [],
@@ -234,7 +234,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 27,
     title: "Mãos Limpas",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/MaosLimpas.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/MaosLimpas.mp4",
     description:
       "Aplicação com objetivo de ensinar sobre a forma correta de lavar as mãos com interatividade",
     technologies: ["Unity", "C#"],
@@ -260,7 +260,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 29,
     title: "Elos do Patrimônio - Guia virtual",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/Museu_GuiaAR.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/Museu_GuiaAR.mp4",
     description:
       "Utilizando realidade aumentada e reconhecimento de imagem, o aplicativo permite que os visitantes usem um tablet para ver informações sobre as obras de forma interativa",
     technologies: ["Unity", "C#", "EasyAR"],
@@ -273,7 +273,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 30,
     title: "Nina a Bailarina",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/NinaBailarina2.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/NinaBailarina2.mp4",
     description:
       "O projeto adiciona interação por meio de realidade aumentada a um quebra-cabeças",
     technologies: ["Unity", "C#", "EasyAR"],
@@ -286,7 +286,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 31,
     title: "Noite dos Duendes",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/NoiteDosDuendes.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/NoiteDosDuendes.mp4",
     description:
       "Primeiro projeto profissional feito em 2011 para uma campanha de natal. O jogo consistia de uma série de uma campanha principal além de um editor de fases onde usuários podiam criar seus próprios níveis e compartilhar em redes sociais com uma mensagem de natal",
     technologies: ["Unity", "C#"],
@@ -299,7 +299,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 32,
     title: "RA Alvaro",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/RA_Alvaro.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/RA_Alvaro.mp4",
     description:
       "Layer de realidade aumentada utilizando tablet para apresentação interativa sobre os serviços",
     technologies: ["Unity", "C#"],
@@ -312,7 +312,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 33,
     title: "RA Escala Industrial",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/RA_Transformador.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/RA_Transformador.mp4",
     description: "Projeto de WebAR para exibir o transformador em tamanho real",
     technologies: [],
     projectType: "personal",
@@ -324,7 +324,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 34,
     title: "Video em RA",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/RA_VideoChroma.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/RA_VideoChroma.mp4",
     description:
       "Demo para demonstrar utilização de RA para levar videos com efeitos a casa de usuários",
     technologies: [],
@@ -337,7 +337,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 35,
     title: "Coleção - Video em RA",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/RealidadeAumentada.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/RealidadeAumentada.mp4",
     description:
       "Montagem de videos em RA com chroma e elementos 3D alinhados com o vídeo",
     technologies: ["Unity", "C#"],
@@ -350,7 +350,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 36,
     title: "Realidade Mista GLP",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/RealidadeMistaGLP.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/RealidadeMistaGLP.mp4",
     description:
       "Projeto de realidade mista para apresentação interativa em feira",
     technologies: ["Unity", "C#", "Quest3", "Finger Tracking"],
@@ -363,7 +363,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 37,
     title: "Realidade Virtual com Finger Tracking",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/RealidadeVirtual.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/RealidadeVirtual.mp4",
     description:
       "Projeto antigo de apresentação utilizando realidade virtual e interação via finger tracking com Leap Motion",
     technologies: ["Unity", "C#", "Leap Motion"],
@@ -376,7 +376,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 38,
     title: "Roleta Lab-to-Lab",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/RoletaLabToLab.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/RoletaLabToLab.mp4",
     description: "Interação para distribuição de brindes e controle de estoque",
     technologies: ["Unity", "C#"],
     projectType: "personal",
@@ -388,7 +388,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 39,
     title: "Sebrae Fator S",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/SebraeFatorS.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/SebraeFatorS.mp4",
     description:
       "Jogo de tabuleiro com variadas interações criadas para o Sebrae com objetivo de falar sobre o programa de aceleração de empresas",
     technologies: ["Unity", "C#"],
@@ -401,7 +401,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 40,
     title: "Liga da Gestão Sólides",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/SolidesLdG2.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/SolidesLdG2.mp4",
     description:
       "Jogo simples para feiras com cadastro integrado ao sistema de marketing do cliente e ranking para distribuição de prêmios",
     technologies: ["Unity", "C#"],
@@ -414,7 +414,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 41,
     title: "Sorrisometro",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/Sorrisometro.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/Sorrisometro.mp4",
     description:
       "Aplicação que utiliza reconhecimento facial para detectar o sorriso dos usuários e acionar a roleta distribuindo prêmios com controle de estoque",
     technologies: ["Unity", "C#", "OpenCV"],
@@ -427,7 +427,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 42,
     title: "Tabuleiro Sipat",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/TauleiroSamarco.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/TauleiroSamarco.mp4",
     description: "Jogo web com minigames e quiz para treinamento de segurança",
     technologies: ["Unity", "C#"],
     projectType: "personal",
@@ -439,7 +439,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 43,
     title: "Treinamento VR Vallourec",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/TreinamentoVR.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/TreinamentoVR.mp4",
     description:
       "Projeto para treinar funcionários em identificar diferentes tipos de defeitos",
     technologies: [],
@@ -452,7 +452,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 44,
     title: "Tunel do Tempo",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/TunelDoTempo.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/TunelDoTempo.mp4",
     description: "Layer interativo em realidade aumentada para livro infantil",
     technologies: ["Unity", "C#", "EasyAR"],
     projectType: "personal",
@@ -464,7 +464,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 45,
     title: "Maquete Virtual Usiminas",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/UsiminasMaqueteVirtual.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/UsiminasMaqueteVirtual.mp4",
     description:
       "Aplicativo AR/VR com intuito de apresentar o processo de produção com maquete e vídeos 360",
     technologies: ["Unity", "C#"],
@@ -478,7 +478,7 @@ export const portfolioSeed: PortfolioEntry[] = [
     id: 46,
     title: "Velocidade maxima Vaccinar",
     mediaUrl:
-      "https://badrng.net/Portifolio/Videos/VacinarVelocidadeMaxima.mp4",
+      "https://badrng.net/Portifolio_v1/Videos/VacinarVelocidadeMaxima.mp4",
     description:
       "Projeto VR com Finger Tracking onde o usuário participa de uma corrida no estilo F1 controlando o carro com as mãos",
     technologies: ["Unity", "C#", "Quest3", "Finger Tracking"],
@@ -491,7 +491,7 @@ export const portfolioSeed: PortfolioEntry[] = [
   {
     id: 47,
     title: "Casa Inteligente Vivo",
-    mediaUrl: "https://badrng.net/Portifolio/Videos/VivoCasaInteligente.mp4",
+    mediaUrl: "https://badrng.net/Portifolio_v1/Videos/VivoCasaInteligente.mp4",
     description:
       "Projeto que permite ao usuário controlar a sala virtual no telão utilizando seu próprio celular",
     technologies: [],
