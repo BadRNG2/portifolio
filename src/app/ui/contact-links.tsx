@@ -6,7 +6,7 @@ const whatsappHref = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
 
 export default function ContactLinks() {
   return (
-    <div className="pointer-events-none fixed bottom-0 right-4 z-40 flex flex-col items-center gap-6">
+    <div className="pointer-events-none fixed bottom-0 right-4 z-40 flex flex-col items-center gap-6 max-sm:hidden">
       <div className="pointer-events-auto flex flex-col items-center gap-5 text-4xl text-white drop-shadow-[0_4px_10px_rgba(0,0,0,0.35)]">
         <a
           href="https://www.linkedin.com/in/marcos-vinicios-cordeiro-pires-junior"
@@ -34,7 +34,7 @@ export default function ContactLinks() {
         </a>
       </div>
 
-      <div className="block h-64 w-[2px] self-center bg-white/90 shadow-[0_0_10px_rgba(255,255,255,0.6)] sm:block" />
+      <div className="block h-64 w-[2px] self-center bg-white/90 shadow-[0_0_10px_rgba(255,255,255,0.6)]" />
     </div>
   );
 }

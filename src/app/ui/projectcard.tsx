@@ -22,7 +22,7 @@ export function ProjectCard({ entry }: { entry: PortfolioEntry }) {
         tabIndex={0}
         onClick={handleOpen}
         onKeyDown={handleKeyDown}
-        className="group flex h-full flex-col rounded-lg border bg-white p-4 shadow-md transition duration-150 hover:-translate-y-1 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 dark:border-zinc-800 dark:bg-zinc-900/70"
+        className="group flex h-full max-h-[78vh] flex-col overflow-hidden rounded-lg border bg-white p-4 shadow-md transition duration-150 hover:-translate-y-0 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 dark:border-zinc-800 dark:bg-zinc-900/70"
       >
         <h2 className="mb-3 line-clamp-2 text-xl font-bold leading-tight">{entry.title}</h2>
         {entry.mediaUrl && <ProjectMedia url={entry.mediaUrl} title={entry.title} />}
@@ -60,7 +60,7 @@ function ProjectMedia({
   if (kind === "youtube") {
     return (
       <div
-        className={`${variant === "card" ? "mb-4" : "mb-2"} ${getAspectRatioClass(url)} w-full overflow-hidden rounded-lg bg-black`}
+        className={`${variant === "card" ? "mb-4 max-h-[50vh]" : "mb-2"} ${getAspectRatioClass(url)} w-full overflow-hidden rounded-lg bg-black`}
       >
         <iframe
           className="h-full w-full"
@@ -79,7 +79,7 @@ function ProjectMedia({
     return (
       <div className={`${variant === "card" ? "mb-4" : "mb-2"} overflow-hidden rounded-lg bg-black`}>
         <video
-          className={`${variant === "dialog" ? "max-h-[75vh] w-full object-contain" : "h-auto w-full"} rounded-lg`}
+          className={`${variant === "dialog" ? "max-h-[75vh] w-full object-contain" : "max-h-[50vh] w-full object-contain"} rounded-lg`}
           src={url}
           controls
           preload="metadata"
@@ -96,7 +96,7 @@ function ProjectMedia({
       <img
         src={url}
         alt={title}
-        className={`${variant === "dialog" ? "max-h-[75vh] w-full object-contain" : "h-auto w-full object-cover"} rounded-lg`}
+        className={`${variant === "dialog" ? "max-h-[75vh] w-full object-contain" : "max-h-[50vh] w-full object-contain"} rounded-lg`}
         loading="lazy"
         onError={() => setFailed(true)}
       />
@@ -110,7 +110,7 @@ function ProjectDialog({ entry, onClose }: { entry: PortfolioEntry; onClose: () 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
       onClick={onClose}
     >
       <div
@@ -120,7 +120,7 @@ function ProjectDialog({ entry, onClose }: { entry: PortfolioEntry; onClose: () 
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 shadow-sm transition hover:scale-105 hover:border-zinc-300 hover:font-bold hover:text-[110%] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-700"
+          className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 shadow-sm transition hover:scale-105 hover:border-zinc-300 hover:text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-700"
           aria-label="Fechar"
         >
           ×
