@@ -3,9 +3,11 @@
 import type { PortfolioEntry } from "@/app/lib/definitions";
 import { getMediaType, toYouTubeEmbed } from "@/app/lib/utils";
 import { useState, type KeyboardEvent } from "react";
+import { useTranslation } from "@/app/lib/i18n-client";
 
 export function ProjectCard({ entry }: { entry: PortfolioEntry }) {
   const [open, setOpen] = useState(false);
+  const { t } = useTranslation();
 
   const handleOpen = () => setOpen(true);
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -25,14 +27,14 @@ export function ProjectCard({ entry }: { entry: PortfolioEntry }) {
         className="group flex h-full max-h-[78vh] flex-col overflow-hidden rounded-lg border bg-white p-4 shadow-md transition duration-150 hover:-translate-y-0 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 dark:border-zinc-800 dark:bg-zinc-900/70"
       >
         <h2 className="mb-3 line-clamp-2 text-xl font-bold leading-tight">{entry.title}</h2>
-        {entry.mediaUrl && <ProjectMedia url={entry.mediaUrl} title={entry.title} />}
+        {entry.mediaUrl && <ProjectMedia url={entry.mediaUrl} title={entry.title} t={t} />}
         <p className="mb-2 line-clamp-3 text-sm text-zinc-700 dark:text-zinc-300">{entry.description}</p>
         <span className="mt-auto text-xs font-semibold text-blue-600 opacity-0 transition group-hover:opacity-100 dark:text-blue-300">
-          Abrir em tela cheia
+          {t("project.openFull")}
         </span>
       </div>
 
-      {open && <ProjectDialog entry={entry} onClose={() => setOpen(false)} />}
+      {open && <ProjectDialog entry={entry} onClose={() => setOpen(false)} t={t} />}
     </>
   );
 }
@@ -41,10 +43,12 @@ function ProjectMedia({
   url,
   title,
   variant = "card",
+  t,
 }: {
   url: string;
   title: string;
   variant?: "card" | "dialog";
+  t: (key: string, fallback?: string) => string;
 }) {
   const [failed, setFailed] = useState(false);
   const kind = getMediaType(url);
@@ -52,7 +56,7 @@ function ProjectMedia({
   if (failed) {
     return (
       <div className="mb-4 rounded-lg border border-dashed border-zinc-300 bg-zinc-50 p-4 text-sm text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900/50 dark:text-zinc-300">
-        Não foi possível carregar a mídia.
+        {t("project.mediaError")}
       </div>
     );
   }
@@ -104,7 +108,7 @@ function ProjectMedia({
   );
 }
 
-function ProjectDialog({ entry, onClose }: { entry: PortfolioEntry; onClose: () => void }) {
+function ProjectDialog({ entry, onClose, t }: { entry: PortfolioEntry; onClose: () => void; t: (key: string, fallback?: string) => string }) {
   const hasCategories = entry.projectCategories?.length;
   const hasTechnologies = entry.technologies?.length;
 
@@ -121,20 +125,20 @@ function ProjectDialog({ entry, onClose }: { entry: PortfolioEntry; onClose: () 
           type="button"
           onClick={onClose}
           className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 shadow-sm transition hover:scale-105 hover:border-zinc-300 hover:text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-700"
-          aria-label="Fechar"
+          aria-label={t("project.close")}
         >
           ×
         </button>
 
         <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="flex flex-col gap-3">
-            {entry.mediaUrl && <ProjectMedia url={entry.mediaUrl} title={entry.title} variant="dialog" />}
+            {entry.mediaUrl && <ProjectMedia url={entry.mediaUrl} title={entry.title} variant="dialog" t={t} />}
           </div>
 
           <div className="flex flex-col gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600 dark:text-blue-300">
-                Destaque
+                {t("project.highlight")}
               </p>
               <h2 className="mt-1 text-2xl font-bold leading-snug text-zinc-900 dark:text-zinc-50">{entry.title}</h2>
             </div>
