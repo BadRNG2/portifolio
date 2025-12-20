@@ -10,6 +10,7 @@
     "format": "prettier --write .",
     "prepare": "husky install",
     "postinstall": "prisma generate",
+    "prebuild": "prisma migrate deploy && prisma db seed",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio"
