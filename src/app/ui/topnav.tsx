@@ -10,6 +10,7 @@ const links = [
   { key: "nav.home", href: "/" },
   { key: "nav.projects", href: "/projects" },
   { key: "nav.resume", href: "/resume" },
+  { key: "nav.contact", href: "/contact" },
 ];
 
 export default function TopNav() {
