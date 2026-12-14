@@ -466,7 +466,7 @@ el.appendChild(rd.domElement);
 rd.domElement.addEventListener('webglcontextlost',function(){errors.push('WebGL perdido')});
 var gpu='?';try{var gl=rd.getContext(),di=gl.getExtension('WEBGL_debug_renderer_info');gpu=String(gl.getParameter(di?di.UNMASKED_RENDERER_WEBGL:gl.RENDERER)).slice(0,60)}catch(e){}
 var sc=new T.Scene();sc.background=new T.Color(COL.sky);sc.fog=new T.Fog(COL.sky,300,900);
-var cam=new T.PerspectiveCamera(55,1,1,3000);
+var cam=new T.PerspectiveCamera(55,1,2,3000);
 sc.add(new T.HemisphereLight(0xffffff,0x8d8a7a,0.66));
 var sun=new T.DirectionalLight(0xfff1dc,0.66);sun.castShadow=hi;sun.shadow.mapSize.set(2048,2048);
 var SC=sun.shadow.camera;SC.left=-120;SC.right=120;SC.top=120;SC.bottom=-120;SC.near=10;SC.far=700;sun.shadow.bias=-0.0008;sun.shadow.normalBias=0.4;
@@ -475,6 +475,7 @@ var SUN=new T.Vector3(-0.5,1,0.45).normalize().multiplyScalar(320);
 var ground=new T.Mesh(new T.PlaneGeometry(8000,8000),new T.MeshLambertMaterial({color:COL.ground}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=hi;sc.add(ground);
 var city=new T.Group();sc.add(city);
 var vmat=new T.MeshLambertMaterial({vertexColors:true}),Z2=[0.02,0.02];
+function layer(k){return new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-k,polygonOffsetUnits:-4*k})}
 // janelas: textura pequena repetida a cada 4 m de parede e 3,2 m de altura (os cantos ficam lisos para os telhados)
 var wcv=document.createElement('canvas');wcv.width=wcv.height=64;var wx=wcv.getContext('2d');if(wx){wx.fillStyle='#fff';wx.fillRect(0,0,64,64);wx.fillStyle='#93a5b8';wx.fillRect(16,18,32,26);wx.fillStyle='#b4c2d0';wx.fillRect(16,18,32,5)}
 var wtex=new T.CanvasTexture(wcv);wtex.wrapS=wtex.wrapT=T.RepeatWrapping;wtex.anisotropy=Math.min(8,rd.capabilities.getMaxAnisotropy?rd.capabilities.getMaxAnisotropy():1);
@@ -514,21 +515,21 @@ var lat0=(g.bb.s+g.bb.n)/2;O={lat0:lat0,lng0:(g.bb.w+g.bb.e)/2,kx:111320*Math.co
 var land=MB(),trees=[];
 (d3?d3.elements:[]).forEach(function(w){var t=w.tags||{};if(t.building||!w.geometry)return;var p=ring(w.geometry);if(p.length<3)return;
 var water=t.natural==='water'||/^(reservoir|basin)$/.test(t.landuse||'')||!!t.water,wood=/^(wood|scrub)$/.test(t.natural||'')||t.landuse==='forest';
-if(water){land.flat(p,0.03,C(COL.water));info.w++;return}
-land.flat(p,0.02,C(wood?COL.wood:COL.park,t.leisure==='pitch'?1.06:1));info.p++;
+if(water){land.flat(p,0.04,C(COL.water));info.w++;return}
+land.flat(p,0.03,C(wood?COL.wood:COL.park,t.leisure==='pitch'?1.06:1));info.p++;
 if(t.leisure==='pitch'||t.leisure==='playground')return;
 var a=Math.abs(area(p)),n=Math.min(wood?90:50,Math.floor(a/(wood?90:220))),x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
 p.forEach(function(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])});
 var r=hash(w.id);for(var i=0,k=0;i<n&&k<n*4;k++){r=hash(r+k);var x=x0+(r%1000)/1000*(x1-x0);r=hash(r);var z=z0+(r%1000)/1000*(z1-z0);if(inPoly(x,z,p)){trees.push([x,z,0.8+(r%100)/180]);i++}}});
-var lm=land.mesh();if(lm){lm.receiveShadow=hi;city.add(lm)}
+var lm=land.mesh(layer(1));if(lm){lm.receiveShadow=hi;city.add(lm)}
 // ruas: calçada mais larga por baixo, asfalto e faixa no meio das ruas largas
 var walk=MB(),road=MB(),line=MB();
 (g.osm||[]).forEach(function(w){if(!w.geometry||!w.tags)return;var hw=w.tags.highway,wd=RW[hw]||7,p=w.geometry.map(function(q){return P(q.lat,q.lon)});
-var pav=/^(pedestrian|living_street)$/.test(hw),cl=C(pav?COL.pave:COL.road),y=wd>=12?0.08:0.07;info.r++;
-for(var i=0;i<p.length;i++){walk.disc(p[i],wd/2+1.6,0.05,C(COL.walk),8);road.disc(p[i],wd/2,y,cl,10);
-if(i){walk.quad(p[i-1],p[i],wd+3.2,0.05,C(COL.walk));road.quad(p[i-1],p[i],wd,y,cl);
-if(wd>=10&&!pav){var a=p[i-1],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(var s=2;s+3<L;s+=9){var f0=s/L,f1=(s+3)/L;line.quad([a[0]+(b[0]-a[0])*f0,a[1]+(b[1]-a[1])*f0],[a[0]+(b[0]-a[0])*f1,a[1]+(b[1]-a[1])*f1],0.35,y+0.02,C(COL.line))}}}}});
-[walk,road,line].forEach(function(m){var x=m.mesh();if(x){x.receiveShadow=hi;city.add(x)}});
+var pav=/^(pedestrian|living_street)$/.test(hw),cl=C(pav?COL.pave:COL.road),y=wd>=12?0.14:0.12;info.r++;
+for(var i=0;i<p.length;i++){walk.disc(p[i],wd/2+1.6,0.07,C(COL.walk),8);road.disc(p[i],wd/2,y,cl,10);
+if(i){walk.quad(p[i-1],p[i],wd+3.2,0.07,C(COL.walk));road.quad(p[i-1],p[i],wd,y,cl);
+if(wd>=10&&!pav){var a=p[i-1],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(var s=2;s+3<L;s+=9){var f0=s/L,f1=(s+3)/L;line.quad([a[0]+(b[0]-a[0])*f0,a[1]+(b[1]-a[1])*f0],[a[0]+(b[0]-a[0])*f1,a[1]+(b[1]-a[1])*f1],0.35,y+0.04,C(COL.line))}}}}});
+[walk,road,line].forEach(function(m,i){var x=m.mesh(layer(2+i));if(x){x.receiveShadow=hi;city.add(x)}});
 // prédios: paredes com a base um pouco mais escura e telhado plano
 var bm=MB();
 (d3?d3.elements:[]).forEach(function(w){var t=w.tags||{};if(!t.building||!w.geometry)return;var p=ring(w.geometry);if(p.length<3)return;
@@ -591,7 +592,7 @@ body.count=ghost.count=n;body.instanceMatrix.needsUpdate=true;if(body.instanceCo
 ghost.instanceMatrix.array.set(body.instanceMatrix.array.subarray(0,n*16));ghost.instanceMatrix.needsUpdate=true;
 var h=poly[0];head.visible=true;head.position.set(h[0],1.85,h[1]);head.rotation.y=Math.PI-c.heading*Math.PI/180;
 if(fd){var q=P(fd.lat,fd.lng),t=now/1000;food.visible=true;food.position.set(q[0],0,q[1]);gem.position.y=3.2+Math.sin(t*2.2)*0.6;gem.rotation.y=t*1.4;gem.rotation.x=t*0.7;halo.position.y=gem.position.y;halo.scale.setScalar(10+Math.sin(t*4)*1.2)}else food.visible=false;
-var hp=x.hint||[],k=0;for(var m=1;m<hp.length;m++){var A=P(hp[m-1].lat,hp[m-1].lng),B=P(hp[m].lat,hp[m].lng),l=Math.hypot(B[0]-A[0],B[1]-A[1]);for(var u=0;u<l&&k<MAXH;u+=3.4){Pv.set(A[0]+(B[0]-A[0])*u/l,0.13,A[1]+(B[1]-A[1])*u/l);Sv.set(1,1,1);M4.compose(Pv,DQ,Sv);dots.setMatrixAt(k++,M4)}}
+var hp=x.hint||[],k=0;for(var m=1;m<hp.length;m++){var A=P(hp[m-1].lat,hp[m-1].lng),B=P(hp[m].lat,hp[m].lng),l=Math.hypot(B[0]-A[0],B[1]-A[1]);for(var u=0;u<l&&k<MAXH;u+=3.4){Pv.set(A[0]+(B[0]-A[0])*u/l,0.22,A[1]+(B[1]-A[1])*u/l);Sv.set(1,1,1);M4.compose(Pv,DQ,Sv);dots.setMatrixAt(k++,M4)}}
 dots.count=k;dots.instanceMatrix.needsUpdate=true;
 place3(c,c.heading);render()},
 stopPlay:function(){api.orbit()},
