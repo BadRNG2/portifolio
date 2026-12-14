@@ -265,7 +265,7 @@ var Core = (function(){
 })();
 // ===== CORE-END =====
 (function(){
-var VERSION='3.0.0';
+var VERSION='3.1.0';
 var $=function(id){return document.getElementById(id)};
 var errors=[];
 window.addEventListener('error',function(e){errors.push((e.message||'erro')+' @'+(e.lineno||'?'));if(errors.length>10)errors.shift()});
@@ -427,23 +427,37 @@ function mpp(lat,z){return 156543.03392*Math.cos(lat*Math.PI/180)/Math.pow(2,z)}
 function r6(v){return Math.round(v*1e6)/1e6}
 // área de jogo = o que aparece na tela (com uma folga nas bordas)
 function viewBox(){var p=proj(),w=wrap.clientWidth,h=wrap.clientHeight,a=p.ll(18,64),b=p.ll(w-18,h-18);return{s:r6(b.lat),w:r6(a.lng),n:r6(a.lat),e:r6(b.lng)}}
-var OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+var OVERPASS=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.private.coffee/api/interpreter'];
 var gcache={};
+// Ordem: 1) /api/streets do próprio site (tenta os espelhos e a API oficial do OSM, com cache);
+// 2) espelhos Overpass direto do navegador. Resposta vazia ou com erro conta como falha.
+function okOsm(d,allowEmpty){
+if(!d||!Array.isArray(d.elements))throw new Error('resposta sem dados');
+if(d.remark&&/error|timed out|runtime|rate|memory/i.test(d.remark))throw new Error(String(d.remark).slice(0,80));
+var n=0;for(var i=0;i<d.elements.length;i++)if(d.elements[i].type==='way')n++;
+if(!n&&!allowEmpty)throw new Error('resposta vazia');
+return d;
+}
 function fetchStreets(bb){
 var q='[out:json][timeout:25];way["highway"~"'+Core.HW.source.replace(/\\/g,'')+'"]('+bb.s+','+bb.w+','+bb.n+','+bb.e+');out geom;';
+var srcs=[{name:'site',url:'/api/streets?s='+bb.s+'&w='+bb.w+'&n='+bb.n+'&e='+bb.e,ms:45000,empty:true}];
+OVERPASS.forEach(function(u){srcs.push({name:u.split('/')[2],url:u,post:true,ms:25000})});
 var i=0,why=[];
 function tryNext(){
-if(i>=OVERPASS.length)return Promise.reject(new Error(why.join(' / ')));
-var url=OVERPASS[i++],ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},30000);
-return fetch(url,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl?ctl.signal:undefined})
-.then(function(r){clearTimeout(to);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
-.catch(function(e){clearTimeout(to);why.push(url.split('/')[2]+': '+(e&&e.name==='AbortError'?'demorou demais':e.message));errors.push('ruas: '+why[why.length-1]);return tryNext()});
+if(i>=srcs.length)return Promise.reject(new Error(why.join(' / ')));
+var src=srcs[i++],ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},src.ms);
+var init=src.post?{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}}:{};
+if(ctl)init.signal=ctl.signal;
+return fetch(src.url,init)
+.then(function(r){clearTimeout(to);if(!r.ok){return r.text().then(function(t){var m='';try{m=JSON.parse(t).error||''}catch(e){}throw new Error('HTTP '+r.status+(m?' ('+m+')':''))})}return r.json()})
+.then(function(d){okOsm(d,src.empty);d.src=src.name==='site'?'site/'+(d.src||'?'):src.name;return d})
+.catch(function(e){clearTimeout(to);why.push(src.name+': '+(e&&e.name==='AbortError'?'demorou demais':e.message));errors.push('ruas: '+why[why.length-1]);return tryNext()});
 }
 return tryNext();
 }
 function loadStreets(bb,step){
 var k=JSON.stringify([bb,step]);
-if(!gcache[k])gcache[k]=fetchStreets(bb).then(function(osm){return Core.buildGraph(osm,bb,step)});
+if(!gcache[k])gcache[k]=fetchStreets(bb).then(function(osm){var g=Core.buildGraph(osm,bb,step),n=0;osm.elements.forEach(function(x){if(x.type==='way')n++});g.src=osm.src;g.got=n;return g});
 gcache[k].catch(function(){delete gcache[k]});
 return gcache[k];
 }
@@ -457,12 +471,13 @@ var c=M.center(),z=M.zoom();
 var bb=opts.bb||viewBox(),step=opts.step||Math.round(mpp(c.lat,z)*16*10)/10;
 loadStreets(bb,step).then(function(g){
 loading=false;
-if(g.pts.length<30){M.lock(false);showCard('few');return}
+if(g.pts.length<30){M.lock(false);errors.push('poucas ruas: '+g.got+' vias de '+g.src+', '+g.pts.length+' pontos ligados');showCard('few',g);return}
 if(opts.hash&&g.hash!==opts.hash){errors.push('ruas mudaram: '+opts.hash+' -> '+g.hash);toast('As ruas mudaram no OpenStreetMap desde essa partida, então a reprodução pode sair diferente.',5000)}
 begin(g,opts,c,z);
 },function(e){loading=false;M.lock(false);showCard('neterr',e.message)});
 }
-if(!opts.bb&&M.zoom()<16){var c=M.center();M.setView(c.lat,c.lng,16);toast('Aproximei o mapa: com zoom menor seriam ruas demais.',3500);setTimeout(go,800)}else go();
+var z0=M.zoom();
+if(!opts.bb&&(z0<16||z0>17)){var c=M.center(),nz=z0<16?16:17;M.setView(c.lat,c.lng,nz);toast(nz===16?'Aproximei o mapa: com zoom menor seriam ruas demais.':'Afastei um pouco o mapa para caber mais ruas.',3500);setTimeout(go,800)}else go();
 }
 function begin(g,opts,c,z){
 var seed=opts.seed!=null?opts.seed:(Math.random()*4294967296)>>>0;
@@ -536,7 +551,7 @@ function showCard(kind,extra){
 var ct=$('ct'),cp=$('cp'),cb=$('cb');cb.innerHTML='';card.style.display='flex';
 if(kind==='ready'){ct.textContent='Escolha onde jogar';cp.textContent='Busque um lugar ou arraste o mapa. A cobrinha anda pelas ruas que estão na tela. Setas ou WASD escolhem a próxima curva; sem comando ela segue reto.';var g=btn('Jogar aqui','b1',function(){startGame()});g.id='go';cb.appendChild(g)}
 else if(kind==='loading'){ct.textContent='Carregando as ruas…';cp.textContent='Baixando as ruas desta área do OpenStreetMap.'}
-else if(kind==='few'){ct.textContent='Poucas ruas aqui';cp.textContent='Não achei ruas ligadas entre si nesta área. Arraste o mapa para um lugar com mais ruas.';cb.appendChild(btn('Escolher outro lugar','b1',function(){showCard('ready')}))}
+else if(kind==='few'){ct.textContent='Poucas ruas aqui';cp.textContent='Não achei ruas ligadas entre si nesta área. Arraste o mapa para um lugar com mais ruas.'+(extra&&extra.src?' (Recebi '+extra.got+' vias de '+extra.src+'; '+extra.pts.length+' pontos ligados.)':'');cb.appendChild(btn('Escolher outro lugar','b1',function(){showCard('ready')}))}
 else if(kind==='neterr'){ct.textContent='Não consegui baixar as ruas';cp.textContent='O serviço de ruas do OpenStreetMap não respondeu ('+(extra||'erro')+'). Tente de novo em alguns segundos.';cb.appendChild(btn('Tentar de novo','b1',function(){startGame(lastOpts)}));cb.appendChild(btn('Trocar de lugar','bw',function(){showCard('ready')}))}
 else if(kind==='paused'){ct.textContent='Pausado';cp.textContent='Pontos: '+state.score+' · Tamanho: '+state.snake.length;cb.appendChild(btn('Continuar','b1',function(){setPause(false)}));cb.appendChild(btn('Desistir','bw',function(){paused=false;state.status='over';state.cause='desistiu';endGame()}))}
 else{
@@ -580,7 +595,7 @@ lines.push('Local: '+pl.name+' | lat '+pl.lat+', lon '+pl.lon+' | zoom '+pl.zoom
 if(s){
 var g=s.g,P=g.pts,hd=P[s.snake[0]],pv=P[s.snake[1]]||hd;
 lines.push('Jogo: status '+(paused&&s.status==='playing'?'pausado':s.status)+(s.cause?' ('+s.cause+')':'')+(replayMode?' [reprodução]':'')+' | pontos '+s.score+' | tamanho '+s.snake.length+' | rumo '+rumo(hd.x-pv.x,hd.y-pv.y)+' | próxima curva '+(s.want?DIRPT[s.want]:'nenhuma')+' | velocidade '+Core.delay(s)+'ms/passo | passo '+s.tick);
-lines.push('Ruas: '+P.length+' pontos, '+g.nJ+' cruzamentos, '+g.ways+' vias, '+g.step+' m por passo | hash '+g.hash+' | área '+[g.bb.s,g.bb.w,g.bb.n,g.bb.e].join(','));
+lines.push('Ruas: '+P.length+' pontos, '+g.nJ+' cruzamentos, '+g.ways+' vias (fonte '+(g.src||'?')+'), '+g.step+' m por passo | hash '+g.hash+' | área '+[g.bb.s,g.bb.w,g.bb.n,g.bb.e].join(','));
 lines.push('Cabeça: ponto '+s.snake[0]+' ('+hd.lat.toFixed(6)+', '+hd.lng.toFixed(6)+') | comida: '+(s.food!=null?'ponto '+s.food+' ('+P[s.food].lat.toFixed(6)+', '+P[s.food].lng.toFixed(6)+')':'nenhuma'));
 lines.push('Últimos eventos: '+(s.events.slice(-12).join(' ; ')||'nenhum'));
 }else lines.push('Jogo: nenhuma partida iniciada');
