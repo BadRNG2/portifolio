@@ -296,7 +296,7 @@ var Core = (function(){
 //  - google: mapa 3D fotorrealista do Google (1 carregamento cobrado por visita, a câmera não gera custo extra)
 //  - free:   MapLibre + OpenFreeMap com prédios do OpenStreetMap em 3D (grátis, sem chave)
 (function(){
-var VERSION='3d-1.0.0';
+var VERSION='3d-1.0.1';
 var $=function(id){return document.getElementById(id)};
 var errors=[];
 window.addEventListener('error',function(e){errors.push((e.message||'erro')+' @'+(e.lineno||'?'));if(errors.length>12)errors.shift()});
@@ -351,7 +351,7 @@ var el=new M3.Map3DElement({center:{lat:place.lat,lng:place.lon,altitude:0},rang
 $('map').innerHTML='';$('map').appendChild(el);
 var steady=false,t0=Date.now();
 el.addEventListener('gmp-steadychange',function(e){if(e&&e.isSteady)steady=true});
-el.addEventListener('gmp-error',function(e){googleFailed('O mapa 3D do Google não iniciou'+(e&&e.message?' ('+e.message+')':'')+'.')});
+el.addEventListener('gmp-error',function(e){var d=e&&(e.message||e.detail&&(e.detail.message||e.detail)||e.error&&e.error.message);googleFailed('O mapa 3D do Google não iniciou'+(d?' ('+String(d).slice(0,140)+')':'')+(gErr?' ['+gErr.slice(0,140)+']':'')+'.')});
 var watchdog=setTimeout(function(){if(!steady)googleFailed('O mapa 3D do Google não terminou de carregar em 30 segundos.')},30000);
 var body=null,head=null,food=null,elevFn=function(){return 0},lastDraw=0;
 function mkLine(color,w,outer){var p=new M3.Polyline3DElement({altitudeMode:AM.RELATIVE_TO_GROUND||'RELATIVE_TO_GROUND',strokeColor:color,strokeWidth:w,outerColor:outer||'#064e3b',outerWidth:0.3,drawsOccludedSegments:true});el.appendChild(p);return p}
@@ -382,7 +382,7 @@ showCard('loading');$('ct').textContent='Carregando o mapa 3D…';
 loadCss('https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css');
 (window.maplibregl?Promise.resolve():loadScript('https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js')).then(function(){
 R=FreeR(window.maplibregl);setRendBtn();
-}).catch(function(e){errors.push('maplibre: '+e.message);showCard('fatal','Não consegui carregar o mapa 3D ('+e.message+'). Verifique a internet ou um bloqueador.')});
+}).catch(function(e){var m=String(e&&e.message||e);try{var j=JSON.parse(m);m=j.message||m}catch(_){}m=m.slice(0,140);errors.push('maplibre: '+m);showCard('fatal','Não consegui abrir o mapa 3D grátis ('+m+').')});
 }
 function FreeR(ml){
 var map=new ml.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[place.lon,place.lat],zoom:16,pitch:0,maxPitch:80,attributionControl:{compact:true}});
@@ -621,7 +621,9 @@ li.onclick=li.onkeydown=function(ev){if(ev.type==='keydown'&&ev.key!=='Enter')re
 .catch(function(e){errors.push('busca: '+e.message);toast('A busca falhou. Tente "lat, lon".')})};
 window.__c3d={get state(){return state},get R(){return R},get fps(){return fps}};
 showCard('loading');$('ct').textContent='Carregando o mapa 3D…';$('cp').textContent='Só um instante.';
-if(want3d==='free'){whyFree='escolhido no botão';startFree()}else startGoogle();
+function hasWebGL(){try{var c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
+if(!hasWebGL()){errors.push('sem WebGL');showCard('fatal','Este navegador não consegue desenhar 3D (WebGL desligado ou sem aceleração de vídeo). Ative a aceleração de hardware nas configurações do navegador ou use outro navegador.')}
+else if(want3d==='free'){whyFree='escolhido no botão';startFree()}else startGoogle();
 setRendBtn();
 })();
 </script>
