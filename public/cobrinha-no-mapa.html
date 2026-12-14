@@ -265,7 +265,7 @@ var Core = (function(){
 })();
 // ===== CORE-END =====
 (function(){
-var VERSION='3.1.1';
+var VERSION='3.1.2';
 var $=function(id){return document.getElementById(id)};
 var errors=[];
 window.addEventListener('error',function(e){errors.push((e.message||'erro')+' @'+(e.lineno||'?'));if(errors.length>10)errors.shift()});
@@ -485,7 +485,7 @@ state=Core.create(g,seed);
 state.place={name:place.name,lat:r6(c.lat),lon:r6(c.lng),zoom:z,layer:layerKey,map:M.provider};
 state.startedAt=new Date().toISOString();
 replayMode=opts.inputs?{inputs:opts.inputs.slice(),k:0,upto:opts.upto}:null;
-paused=false;acc=0;last=performance.now();
+paused=false;$('pause').textContent='Pausar';acc=0;last=performance.now();
 sizeCanvas();M.lock(true);wrap.classList.add('playing');hideCard();hud();draw();
 if(replayMode)toast('Reproduzindo a partida do feedback…',3000);
 else toast('Setas ou WASD escolhem a próxima curva. Sem comando, a cobrinha segue reto.',4000);
