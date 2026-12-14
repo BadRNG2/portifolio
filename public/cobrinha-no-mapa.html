@@ -211,7 +211,7 @@ loadGoogle()})
 }
 function loadGoogle(){
 var settled=false,authFailed=false;
-window.gm_authFailure=function(){authFailed=true;errors.push('google: chave recusada');if(!M||M.provider==='google')useOSM('O Google recusou a chave. Confira no Google Cloud se a Maps JavaScript API está ativada, se o faturamento está ligado e se este site está liberado na chave. Usando OpenStreetMap.')};
+window.gm_authFailure=function(){authFailed=true;errors.push('google: chave recusada');setTimeout(googleFailed,300)};
 window.__gmReady=function(){settled=true;clearTimeout(tm);if(authFailed||(M&&M.provider==='osm'))return;try{useGoogle()}catch(e){errors.push('google: '+e.message);useOSM('Não consegui abrir o Google Maps ('+e.message+'). Usando OpenStreetMap.')}};
 var s=document.createElement('script');
 s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(KEY)+'&callback=__gmReady&loading=async&v=weekly&language=pt-BR&region=BR';
@@ -220,8 +220,15 @@ s.onerror=function(){settled=true;clearTimeout(tm);errors.push('google: script n
 var tm=setTimeout(function(){if(!settled){errors.push('google: demorou demais');useOSM('O Google Maps demorou demais pra responder. Usando OpenStreetMap.')}},15000);
 document.head.appendChild(s);
 }
+// O Google às vezes mostra "Ops! Algo deu errado" sem chamar gm_authFailure: pego o código do erro no console e o aviso na tela.
+var gErr='';
+var HINT={ApiNotActivatedMapError:'Ative a "Maps JavaScript API" no projeto do Google Cloud.',BillingNotEnabledMapError:'Ative o faturamento (billing) no projeto do Google Cloud.',RefererNotAllowedMapError:'Libere este site nas restrições da chave no Google Cloud.',InvalidKeyMapError:'A chave está errada: confira o valor da variável na Vercel.',ApiTargetBlockedMapError:'A chave não tem permissão para a Maps JavaScript API.',ExpiredKeyMapError:'A chave expirou: gere outra no Google Cloud.',MissingKeyMapError:'A chave não chegou ao Google.'};
+function googleFailed(){if(M&&M.provider!=='google')return;useOSM('O Google Maps recusou a chave'+(gErr?' ('+gErr+')':'')+'. '+(HINT[gErr]||'Confira a chave e a Maps JavaScript API no Google Cloud.')+' Usando OpenStreetMap.')}
+(function(){function grab(a){var t=Array.prototype.map.call(a,function(x){return String(x&&x.message||x)}).join(' ');var m=t.match(/Google Maps JavaScript API (?:error|warning): (\w+)/);if(m){if(!gErr||/MapError$/.test(m[1]))gErr=m[1];errors.push('google: '+m[1]);if(/MapError$/.test(m[1]))googleFailed()}}
+['error','warn'].forEach(function(k){var o=console[k];console[k]=function(){try{grab(arguments)}catch(e){}return o.apply(console,arguments)}})})();
 function useGoogle(){
 var g=google.maps,el=freshMapDiv();
+if(window.MutationObserver)new MutationObserver(function(){if(el.querySelector('.gm-err-container'))setTimeout(googleFailed,300)}).observe(el,{childList:true,subtree:true});
 var gm=new g.Map(el,{center:{lat:place.lat,lng:place.lon},zoom:17,mapTypeId:'roadmap',tilt:0,disableDefaultUI:true,zoomControl:true,clickableIcons:false,gestureHandling:'greedy',keyboardShortcuts:true});
 M={provider:'google',
 layers:{roadmap:'Mapa (Google)',satellite:'Satélite (Google)',hybrid:'Satélite com ruas (Google)',terrain:'Relevo (Google)'},def:'roadmap',
