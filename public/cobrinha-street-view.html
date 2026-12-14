@@ -294,7 +294,7 @@ var Core = (function(){
 // Mesmas ruas do modo mapa (OpenStreetMap via /api/streets), mas você vê pelos olhos da cobrinha no Street View.
 // Um único panorama do Google por visita: a cada passo só muda a posição dentro dele.
 (function(){
-var VERSION='sv-1.0.0';
+var VERSION='sv-1.0.1';
 var $=function(id){return document.getElementById(id)};
 var errors=[];
 window.addEventListener('error',function(e){errors.push((e.message||'erro')+' @'+(e.lineno||'?'));if(errors.length>12)errors.shift()});
@@ -449,7 +449,7 @@ var cv=$('mini'),dpr=window.devicePixelRatio||1,W=cv.clientWidth||200,H=cv.clien
 if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}
 var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
 var P=state.g.pts,nb=state.g.nb,hd=P[state.snake[0]],k=Math.min(W,H)/320; // ~320 m de lado
-var a=-headBearing()*Math.PI/180; // gira para a frente ficar para cima
+var a=headBearing()*Math.PI/180; // gira para a frente ficar para cima
 var cs=Math.cos(a),sn=Math.sin(a);
 function xy(p){var x=p.x-hd.x,y=p.y-hd.y;var rx=x*cs-y*sn,ry=x*sn+y*cs;return[W/2+rx*k,H*0.62-ry*k]}
 c.lineCap='round';c.lineJoin='round';
