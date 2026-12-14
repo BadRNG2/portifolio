@@ -265,7 +265,7 @@ var Core = (function(){
 })();
 // ===== CORE-END =====
 (function(){
-var VERSION='3.1.2';
+var VERSION='3.1.3';
 var $=function(id){return document.getElementById(id)};
 var errors=[];
 window.addEventListener('error',function(e){errors.push((e.message||'erro')+' @'+(e.lineno||'?'));if(errors.length>10)errors.shift()});
@@ -440,7 +440,7 @@ return d;
 }
 function fetchStreets(bb){
 var q='[out:json][timeout:25];way["highway"~"'+Core.HW.source.replace(/\\/g,'')+'"]('+bb.s+','+bb.w+','+bb.n+','+bb.e+');out geom;';
-var srcs=[{name:'site',url:'/api/streets?s='+bb.s+'&w='+bb.w+'&n='+bb.n+'&e='+bb.e,ms:45000,empty:true}];
+var srcs=[{name:'site',url:'/api/streets?v=2&s='+bb.s+'&w='+bb.w+'&n='+bb.n+'&e='+bb.e,ms:45000,empty:true}];
 OVERPASS.forEach(function(u){srcs.push({name:u.split('/')[2],url:u,post:true,ms:25000})});
 var i=0,why=[];
 function tryNext(){

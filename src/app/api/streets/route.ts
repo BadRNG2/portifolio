@@ -15,7 +15,7 @@ const MIRRORS = [
 ];
 
 type BB = { s: number; w: number; n: number; e: number };
-type Way = { type: "way"; id: number; tags: Record<string, string>; geometry: { lat: number; lon: number }[] };
+type Way = { type: "way"; id: number; tags: Record<string, string>; nodes: number[]; geometry: { lat: number; lon: number }[] };
 
 async function get(url: string, init: RequestInit, ms: number) {
   const ctl = new AbortController();
@@ -37,7 +37,7 @@ async function overpass(url: string, bb: BB): Promise<Way[]> {
   if (!r.ok) throw new Error("HTTP " + r.status);
   const d = await r.json();
   if (d.remark && /error|timed out|runtime|rate|memory/i.test(d.remark)) throw new Error(String(d.remark).slice(0, 80));
-  const ways = (d.elements || []).filter((x: Way) => x.type === "way" && x.geometry && x.geometry.length > 1);
+  const ways = (d.elements || []).filter((x: Way) => x.type === "way" && x.nodes && x.geometry && x.geometry.length > 1);
   if (!ways.length) throw new Error("resposta vazia");
   return ways;
 }
@@ -62,8 +62,11 @@ async function osmApi(bb: BB, depth = 0): Promise<Way[]> {
   const ways: Way[] = [];
   for (const x of d.elements || []) {
     if (x.type !== "way" || !x.tags || !HW.test(x.tags.highway || "")) continue;
-    const geometry = (x.nodes as number[]).map((id) => nodes.get(id)).filter(Boolean) as Way["geometry"];
-    if (geometry.length > 1) ways.push({ type: "way", id: x.id, tags: { highway: x.tags.highway }, geometry });
+    const ids = (x.nodes as number[]).filter((id) => nodes.has(id));
+    const geometry = ids.map((id) => nodes.get(id)!);
+    const tags: Record<string, string> = { highway: x.tags.highway };
+    if (x.tags.area) tags.area = x.tags.area;
+    if (ids.length > 1) ways.push({ type: "way", id: x.id, tags, nodes: ids, geometry });
   }
   return ways;
 }
