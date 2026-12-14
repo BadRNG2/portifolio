@@ -1,13 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script>
-/* ================= CHAVE DO GOOGLE MAPS =================
-   Troque o texto entre as aspas pela sua chave do Google Maps.
-   Deixe como está para jogar no OpenStreetMap (sem chave).   */
-const GOOGLE_MAPS_API_KEY = "COLE_SUA_CHAVE_AQUI";
-/* ======================================================== */
-</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Cobrinha no mapa</title>
@@ -195,8 +188,9 @@ window.addEventListener('error',function(e){errors.push((e.message||'erro')+' @'
 function toast(t,ms){var el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){el.style.display='none'},ms||2600)}
 function note(t){$('notetx').textContent=t;$('note').style.display=t?'block':'none'}
 $('noteclose').onclick=function(){note('')};
-var KEY=(typeof GOOGLE_MAPS_API_KEY==='string'?GOOGLE_MAPS_API_KEY:'').trim();
-var HAS_KEY=!!KEY&&KEY!=='COLE_SUA_CHAVE_AQUI';
+// A chave do Google Maps vem do servidor (variável GOOGLE_MAPS_API_KEY na Vercel), não fica no código.
+var KEY_URL='/api/maps-key';
+var KEY='',HAS_KEY=false;
 var mapInfo='carregando';
 var top=$('top'),wrap=$('wrap'),cv=$('board'),ctx=cv.getContext('2d');
 var touch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
@@ -207,7 +201,15 @@ function layout(){wrap.style.top=top.offsetHeight+'px';if(M)M.resize();sizeCanva
 function freshMapDiv(){var old=$('map'),el=document.createElement('div');el.id='map';old.parentNode.replaceChild(el,old);return el}
 // ---------- mapa: Google Maps (com chave) ou OpenStreetMap (sem chave / chave recusada) ----------
 function bootMap(){
-if(!HAS_KEY){useOSM('Sem chave do Google Maps no arquivo (linha GOOGLE_MAPS_API_KEY no topo). Usando OpenStreetMap.');return}
+var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},6000);
+fetch(KEY_URL,{cache:'no-store',signal:ctl?ctl.signal:undefined})
+.then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+.then(function(d){clearTimeout(to);KEY=String(d&&d.key||'').trim();HAS_KEY=!!KEY;
+if(!HAS_KEY){useOSM('A chave do Google Maps não está configurada na Vercel (variável GOOGLE_MAPS_API_KEY). Usando OpenStreetMap.');return}
+loadGoogle()})
+.catch(function(e){clearTimeout(to);errors.push('chave: '+(e&&e.message));useOSM('Não consegui buscar a chave do Google Maps no servidor. Usando OpenStreetMap.')});
+}
+function loadGoogle(){
 var settled=false,authFailed=false;
 window.gm_authFailure=function(){authFailed=true;errors.push('google: chave recusada');if(!M||M.provider==='google')useOSM('O Google recusou a chave. Confira no Google Cloud se a Maps JavaScript API está ativada, se o faturamento está ligado e se este site está liberado na chave. Usando OpenStreetMap.')};
 window.__gmReady=function(){settled=true;clearTimeout(tm);if(authFailed||(M&&M.provider==='osm'))return;try{useGoogle()}catch(e){errors.push('google: '+e.message);useOSM('Não consegui abrir o Google Maps ('+e.message+'). Usando OpenStreetMap.')}};
@@ -427,7 +429,7 @@ lines.push('### FEEDBACK Cobrinha no mapa v'+VERSION+' ('+new Date().toLocaleStr
 lines.push('Esperado: '+($('f1').value.trim()||'(não preenchido)'));
 lines.push('Aconteceu: '+($('f2').value.trim()||'(não preenchido)'));
 if($('f3').value.trim())lines.push('Passos: '+$('f3').value.trim());
-lines.push('Mapa em uso: '+mapInfo+' | chave Google no arquivo: '+(HAS_KEY?'sim':'não'));
+lines.push('Mapa em uso: '+mapInfo+' | chave Google no servidor: '+(HAS_KEY?'sim':'não'));
 var c=M?M.center():{lat:place.lat,lng:place.lon};
 var pl=s&&s.place?s.place:{name:place.name,lat:+c.lat.toFixed(6),lon:+c.lng.toFixed(6),zoom:M?M.zoom():null,layer:layerKey};
 lines.push('Local: '+pl.name+' | lat '+pl.lat+', lon '+pl.lon+' | zoom '+pl.zoom+' | camada '+(M&&M.layers[pl.layer]||pl.layer));
