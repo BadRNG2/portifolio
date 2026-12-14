@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cobrinha no Street View</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0f5132;--g2:#22c55e;--acc:#ef4444;--ink:#0b1f16;--card:#ffffff;--mut:#5b6b63}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;font:15px/1.4 Rubik,system-ui,sans-serif;color:var(--ink);background:var(--g)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;min-height:42px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+header{position:fixed;inset:0 0 auto 0;z-index:1000;background:var(--g);color:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px}
+header h1{margin:0 6px 0 2px;font-size:20px;font-weight:800;white-space:nowrap}
+header h1 span{color:var(--g2)}
+#sf{display:flex;gap:6px;flex:1 1 260px;position:relative}
+#q{flex:1;padding:10px 12px;border-radius:10px;border:0;font-size:16px;min-height:42px}
+.b1{background:var(--g2);color:#052e16}
+.b2{background:#ffffff22;color:#fff}
+.b3{background:var(--acc);color:#fff}
+.bw{background:#fff;color:var(--ink)}
+#layer{border-radius:10px;border:0;min-height:42px;padding:0 8px;background:#ffffff22;color:#fff}
+#layer option{color:#000}
+#res{position:absolute;top:48px;left:0;right:0;background:#fff;color:var(--ink);border-radius:10px;box-shadow:0 10px 30px #0006;list-style:none;margin:0;padding:4px;display:none;max-height:50vh;overflow:auto}
+#res li{padding:10px;border-radius:8px;cursor:pointer}
+#res li:hover,#res li:focus{background:#e7f7ee}
+#res li small{display:block;color:var(--mut)}
+#wrap{position:fixed;left:0;right:0;bottom:0}
+#map{position:absolute;inset:0;z-index:0}
+#board{position:absolute;inset:0;z-index:500;pointer-events:none;touch-action:none}
+#wrap.playing #board{pointer-events:auto}
+#hud{position:absolute;top:10px;left:10px;z-index:600;display:flex;gap:6px;pointer-events:none}
+#hud div{background:#0b1f16dd;color:#fff;border-radius:10px;padding:6px 10px;font-weight:600;font-size:14px}
+#hud b{color:var(--g2);font-size:17px}
+#pause{position:absolute;top:10px;right:10px;z-index:600;display:none}
+#wrap.playing #pause{display:block}
+#ov{position:absolute;inset:0;z-index:700;display:flex;align-items:flex-end;justify-content:center;padding:16px;pointer-events:none}
+#card{pointer-events:auto;background:var(--card);border-radius:16px;box-shadow:0 12px 40px #0006;padding:16px 18px;max-width:440px;width:100%;text-align:center}
+#card h2{margin:0 0 4px;font-size:24px;font-weight:800}
+#card p{margin:0 0 12px;color:var(--mut)}
+#card .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#cross{position:absolute;left:50%;top:50%;z-index:550;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;border:3px solid var(--acc);border-radius:50%;box-shadow:0 0 0 3px #fff}
+#wrap.playing #cross{display:none}
+#pad{position:absolute;right:14px;bottom:28px;z-index:650;display:none;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:4px}
+#wrap.playing.touch #pad{display:grid}
+#pad button{background:#0b1f16cc;color:#fff;font-size:22px;padding:0;border-radius:14px}
+#note{position:absolute;left:10px;right:10px;top:56px;z-index:800;display:none;background:#fff7ed;color:#7c2d12;border:2px solid #f97316;border-radius:12px;padding:10px 40px 10px 12px;font-size:14px;box-shadow:0 6px 20px #0004}
+#note button{position:absolute;top:4px;right:4px;min-height:32px;padding:4px 10px;background:transparent;color:#7c2d12;font-size:18px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:3000;background:#0b1f16;color:#fff;padding:10px 14px;border-radius:10px;display:none;max-width:90vw}
+dialog{border:0;border-radius:16px;padding:0;width:min(640px,94vw);max-height:92vh;box-shadow:0 20px 60px #0008}
+dialog::backdrop{background:#0008}
+.dl{padding:16px 18px;overflow:auto;max-height:92vh}
+.dl h2{margin:0 0 6px;font-size:22px}
+.dl label{display:block;font-weight:600;margin:10px 0 4px}
+.dl textarea{width:100%;border:1px solid #c9d6cf;border-radius:10px;padding:10px;font-size:16px}
+#fbout{font:12px/1.4 ui-monospace,Menlo,monospace;background:#f2f6f4;height:170px}
+.dl .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dl .hint{color:var(--mut);font-size:13px;margin:4px 0 0}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:600}
+@media(max-width:600px){header h1{font-size:17px}#hud div{font-size:12px;padding:5px 8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#pano{position:absolute;inset:0;z-index:1;display:none;background:#111}
+#wrap.playing #pano{display:block}
+#wrap.playing #map,#wrap.playing #cross{display:none}
+#touch{position:absolute;inset:0;z-index:400;display:none;touch-action:none}
+#wrap.playing #touch{display:block}
+#mini{position:absolute;left:10px;bottom:10px;z-index:600;width:200px;height:200px;border-radius:14px;background:#0b1f16e6;box-shadow:0 6px 20px #0006;display:none}
+#wrap.playing #mini{display:block}
+#hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:600;background:#0b1f16e6;color:#fff;border-radius:14px;padding:8px 14px;display:none;align-items:center;gap:10px;font-weight:600;max-width:calc(100vw - 260px)}
+#wrap.playing #hint{display:flex}
+#hint .ar{font-size:30px;line-height:1;color:#facc15}
+#hint small{display:block;font-weight:400;color:#cbd5d0;font-size:12px}
+#hud{top:auto;bottom:220px}
+#nosv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:450;background:#0b1f16e6;color:#fff;border-radius:14px;padding:12px 16px;display:none;text-align:center;max-width:80vw}
+#want{position:absolute;right:10px;top:62px;z-index:600;background:#f97316;color:#fff;border-radius:10px;padding:6px 10px;font-weight:600;display:none}
+#pad{display:none;grid-template-columns:repeat(3,64px);grid-template-rows:64px}
+#wrap.playing #pad{display:grid}
+@media(max-width:600px){#mini{width:140px;height:140px}#hud{bottom:160px}#hint{max-width:calc(100vw - 20px);top:58px}#want{top:120px}}
+</style>
+</head>
+<body>
+<header id="top">
+  <h1>Cobrinha <span>no Street View</span></h1>
+  <form id="sf" autocomplete="off">
+    <input id="q" type="search" placeholder="Busque um lugar: rua, bairro, cidade ou lat, lon" aria-label="Buscar lugar">
+    <button class="b1" type="submit">Buscar</button>
+    <ul id="res" role="listbox"></ul>
+  </form>
+  <a class="b2" id="tomap" href="cobrinha-no-mapa.html" style="text-decoration:none;border-radius:10px;padding:10px 14px;font-weight:600;color:#fff">Modo mapa</a>
+  <button class="b3" id="fbbtn" type="button">Feedback</button>
+</header>
+<div id="wrap">
+  <div id="map"></div>
+  <div id="pano"></div>
+  <div id="touch" aria-hidden="true"></div>
+  <div id="cross"></div>
+  <div id="hint" role="status" aria-live="polite"><span class="ar" id="harrow">⬆</span><span><span id="htext">Siga em frente</span><small id="hsub"></small></span></div>
+  <div id="want"></div>
+  <div id="nosv">Sem Street View neste trecho.<br><small>Siga pelo minimapa: a cobrinha continua andando.</small></div>
+  <canvas id="mini" width="200" height="200" aria-label="Minimapa"></canvas>
+  <div id="hud"><div>Pontos <b id="sc">0</b></div><div>Tamanho <b id="ln">3</b></div><div>Recorde <b id="hi">0</b></div></div>
+  <button class="bw" id="pause" type="button">Pausar</button>
+  <div id="pad"><button data-d="tl" aria-label="Virar à esquerda">◀</button><button data-d="ts" aria-label="Seguir em frente">▲</button><button data-d="tr" aria-label="Virar à direita">▶</button></div>
+  <div id="note"><span id="notetx"></span><button id="noteclose" type="button" aria-label="Fechar aviso">×</button></div>
+  <div id="ov"><div id="card"><h2 id="ct">Carregando…</h2><p id="cp">Só um instante.</p><div class="row" id="cb"></div></div></div>
+</div>
+<div id="toast" role="status"></div>
+<dialog id="fb"><div class="dl">
+  <h2>Feedback para o Claude</h2>
+  <p class="hint">Escreva o que esperava e o que aconteceu. O resto (local, pontos, direção, Street View, replay da partida, navegador) entra sozinho. Depois copie e cole no chat.</p>
+  <label for="fe">O que você esperava?</label><textarea id="fe" rows="2"></textarea>
+  <label for="fa">O que aconteceu?</label><textarea id="fa" rows="2"></textarea>
+  <label for="fc">Como chegou nisso? (opcional)</label><textarea id="fc" rows="2"></textarea>
+  <label for="fbout">Texto pronto para colar</label><textarea id="fbout" readonly></textarea>
+  <div class="row"><button class="b1" id="fbcopy" type="button">Copiar feedback</button><button class="bw" id="fbclose" type="button" style="border:1px solid #c9d6cf">Fechar</button></div>
+  <details><summary>Reproduzir uma partida de um feedback</summary>
+    <p class="hint">Cole um texto de feedback (com a linha REPRO) para rever a mesma partida.</p>
+    <textarea id="rp" rows="3"></textarea>
+    <div class="row"><button class="b1" id="rpgo" type="button">Reproduzir</button></div>
+  </details>
+</div></dialog>
+<script>
+// ===== CORE-START (lógica pura do jogo, sem DOM) =====
+// A cobrinha anda por pontos espaçados ao longo das ruas reais (OpenStreetMap).
+// Tudo aqui é determinístico: mesmas ruas + mesma semente + mesmas teclas = mesma partida.
+var Core = (function(){
+  function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  // vetores no mundo: x = leste, y = norte
+  var DIRS={up:[0,1],down:[0,-1],left:[-1,0],right:[1,0]};
+  // curvas relativas (modo Street View): em relação a quem anda, decididas no cruzamento
+  var REL={tl:1,tr:1,ts:1};
+  var PT={up:'cima',down:'baixo',left:'esquerda',right:'direita',tl:'a esquerda',tr:'a direita',ts:'em frente'};
+  var HW=/^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|pedestrian|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$/;
+  var TURN_MIN=0.34; // a rua precisa estar a menos de ~70° da seta escolhida
+  function fnv(str){var h=0x811c9dc5;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return('0000000'+(h>>>0).toString(16)).slice(-8)}
+  function r2(v){return Math.round(v*100)/100}
+  function num(a,b){return a-b}
+  // osm = resposta do Overpass ("out geom"); bb = {s,w,n,e}; step = metros entre pontos
+  function buildGraph(osm,bb,step){
+    var lat0=(bb.s+bb.n)/2,lng0=(bb.w+bb.e)/2,kx=111320*Math.cos(lat0*Math.PI/180),ky=110574;
+    var node={},adj={};
+    var ways=((osm&&osm.elements)||[]).filter(function(e){return e&&e.type==='way'&&e.nodes&&e.geometry&&e.nodes.length===e.geometry.length&&e.tags&&HW.test(e.tags.highway||'')&&e.tags.area!=='yes'}).sort(function(a,b){return a.id-b.id});
+    function inside(g){return g&&g.lat>=bb.s&&g.lat<=bb.n&&g.lon>=bb.w&&g.lon<=bb.e}
+    ways.forEach(function(wy){
+      for(var i=0;i<wy.nodes.length;i++)if(inside(wy.geometry[i]))node[wy.nodes[i]]={lat:wy.geometry[i].lat,lng:wy.geometry[i].lon};
+      for(var j=1;j<wy.nodes.length;j++){var a=wy.nodes[j-1],b=wy.nodes[j];
+        if(a===b||!inside(wy.geometry[j-1])||!inside(wy.geometry[j]))continue;
+        (adj[a]=adj[a]||{})[b]=1;(adj[b]=adj[b]||{})[a]=1}
+    });
+    var ids=Object.keys(adj).map(Number).sort(num),deg={},dead={};
+    ids.forEach(function(id){deg[id]=Object.keys(adj[id]).length});
+    // tira ruas sem saída (e pontas cortadas na borda da tela) até sobrar só ruas que formam voltas
+    var q=ids.filter(function(id){return deg[id]<2});
+    while(q.length){var id=q.pop();if(dead[id])continue;dead[id]=1;
+      Object.keys(adj[id]).forEach(function(o){if(!dead[o]){deg[o]--;if(deg[o]<2)q.push(+o)}})}
+    var alive=ids.filter(function(id){return !dead[id]});
+    function nbs(id){return Object.keys(adj[id]).map(Number).filter(function(o){return !dead[o]}).sort(num)}
+    // maior pedaço de ruas ligadas entre si
+    var comp={},best=[];
+    alive.forEach(function(id){if(comp[id])return;var list=[id],k=0;comp[id]=1;
+      while(k<list.length){nbs(list[k++]).forEach(function(o){if(!comp[o]){comp[o]=1;list.push(o)}})}
+      if(list.length>best.length)best=list});
+    best.sort(num);
+    var inC={};best.forEach(function(id){inC[id]=1});
+    var junc=best.filter(function(id){return nbs(id).length!==2});
+    if(!junc.length&&best.length)junc=[best[0]];
+    var pts=[],nb=[],jIdx={};
+    function xy(id){var p=node[id];return{lat:p.lat,lng:p.lng,x:(p.lng-lng0)*kx,y:(p.lat-lat0)*ky}}
+    junc.forEach(function(id){var p=xy(id);jIdx[id]=pts.length;pts.push({lat:p.lat,lng:p.lng,x:r2(p.x),y:r2(p.y)});nb.push([])});
+    var used={},pair={};
+    function ek(a,b){return a<b?a+'_'+b:b+'_'+a}
+    function link(a,b){if(nb[a].indexOf(b)<0)nb[a].push(b);if(nb[b].indexOf(a)<0)nb[b].push(a)}
+    junc.forEach(function(J){
+      nbs(J).forEach(function(first){
+        if(used[ek(J,first)])return;
+        var path=[J],prev=J,cur=first;used[ek(J,first)]=1;
+        while(jIdx[cur]===undefined){path.push(cur);var nx=nbs(cur).filter(function(o){return o!==prev})[0];
+          if(nx===undefined)break;used[ek(cur,nx)]=1;prev=cur;cur=nx}
+        path.push(cur);
+        var P=path.map(xy),cum=[0];
+        for(var i=1;i<P.length;i++)cum.push(cum[i-1]+Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y));
+        var L=cum[cum.length-1],a=jIdx[path[0]],b=jIdx[cur];if(b===undefined)return;
+        var n=Math.max(1,Math.round(L/step));
+        if(a===b)n=Math.max(3,n);else if(pair[ek(a,b)])n=Math.max(2,n);
+        pair[ek(a,b)]=1;
+        var seq=[a],s=1;
+        for(var k=1;k<n;k++){var d=k*L/n;while(s<cum.length-1&&cum[s]<d)s++;
+          var t=(d-cum[s-1])/((cum[s]-cum[s-1])||1),A=P[s-1],B=P[s];
+          seq.push(pts.length);pts.push({lat:A.lat+(B.lat-A.lat)*t,lng:A.lng+(B.lng-A.lng)*t,x:r2(A.x+(B.x-A.x)*t),y:r2(A.y+(B.y-A.y)*t)});nb.push([])}
+        seq.push(b);
+        for(var m=1;m<seq.length;m++)link(seq[m-1],seq[m]);
+      });
+    });
+    nb.forEach(function(l){l.sort(num)});
+    var sig=pts.map(function(p,i){return p.x.toFixed(1)+','+p.y.toFixed(1)+':'+nb[i].join('.')}).join(';');
+    return{pts:pts,nb:nb,nJ:junc.length,step:step,bb:bb,hash:fnv(sig+'|'+step),ways:ways.length};
+  }
+  function unit(a,b){var x=b.x-a.x,y=b.y-a.y,l=Math.hypot(x,y)||1;return{x:x/l,y:y/l}}
+  function log(s,msg){s.events.push('t'+s.tick+' '+msg);if(s.events.length>40)s.events.shift()}
+  function create(g,seed){
+    var s={g:g,seed:seed,rand:rng(seed),tick:0,want:null,snake:[],grow:0,food:null,score:0,status:'playing',inputs:[],events:[]};
+    var P=g.pts,nb=g.nb,h=-1,bd=Infinity;
+    // começa no ponto de rua mais perto do centro da tela, longe de cruzamentos
+    for(var i=g.nJ;i<P.length;i++){if(nb[i].length!==2)continue;var a=nb[i][0];if(nb[a].length!==2)continue;
+      var d=P[i].x*P[i].x+P[i].y*P[i].y;if(d<bd){bd=d;h=i}}
+    if(h<0)for(var j=0;j<P.length;j++)if(nb[j].length){h=j;break}
+    if(h<0){s.status='over';s.cause='não achou ruas';return s}
+    s.snake.push(h);var prev=h,cur=nb[h][0];
+    while(s.snake.length<3&&cur!==undefined&&s.snake.indexOf(cur)<0){s.snake.push(cur);var nx=nb[cur].filter(function(o){return o!==prev})[0];prev=cur;cur=nx}
+    log(s,'começou no ponto '+h);
+    placeFood(s);return s;
+  }
+  function placeFood(s){
+    var P=s.g.pts,n=P.length,occ={},h=P[s.snake[0]],min=4*s.g.step;
+    s.snake.forEach(function(i){occ[i]=1});
+    for(var t=0;t<60;t++){var i=Math.floor(s.rand()*n);if(!occ[i]&&Math.hypot(P[i].x-h.x,P[i].y-h.y)>=min){s.food=i;return}}
+    var st=Math.floor(s.rand()*n);
+    for(var k=0;k<n;k++){var j=(st+k)%n;if(!occ[j]){s.food=j;return}}
+    s.food=null;
+  }
+  // a seta escolhe a próxima curva; ela vale no próximo cruzamento que tiver rua para aquele lado
+  function turn(s,d){
+    if(s.status!=='playing'||!(DIRS[d]||REL[d])||s.want===d)return false;
+    s.want=d;s.inputs.push([s.tick,d]);return true;
+  }
+  function wantVec(w,hv){if(w==='tl')return[-hv.y,hv.x];if(w==='tr')return[hv.y,-hv.x];if(w==='ts')return[hv.x,hv.y];return DIRS[w]}
+  // escolha padrão num cruzamento: a rua mais reta
+  function straightest(g,h,p){var P=g.pts,hv=unit(P[p],P[h]),pick=-1,bd=-2;g.nb[h].forEach(function(o){if(o===p)return;var v=unit(P[h],P[o]),dd=v.x*hv.x+v.y*hv.y;if(dd>bd+1e-9){bd=dd;pick=o}});return pick}
+  // caminho mais curto (em passos) da cabeça até a comida, sem dar ré e sem passar pelo corpo
+  function pathToFood(s){
+    if(s.food==null||s.status!=='playing')return null;
+    var g=s.g,h=s.snake[0],block={},prev={},q=[h],seen={};
+    s.snake.slice(1,-1).forEach(function(i){block[i]=1});seen[h]=1;prev[h]=-1;
+    var from={};from[h]=s.snake[1];
+    for(var qi=0;qi<q.length;qi++){var c=q[qi];if(c===s.food)break;
+      g.nb[c].forEach(function(o){if(seen[o]||block[o]||o===from[c])return;seen[o]=1;prev[o]=c;from[o]=c;q.push(o)})}
+    if(!seen[s.food])return null;
+    var path=[],x=s.food;while(x!==-1){path.unshift(x);x=prev[x]}
+    return path;
+  }
+  // primeira curva do caminho que não seja a escolha padrão: {at: passos até o cruzamento, turn:'tl'|'tr'|'ts', path}
+  function hint(s){
+    var path=pathToFood(s);if(!path)return null;
+    var g=s.g,P=g.pts,back=s.snake[1];
+    for(var i=0;i<path.length-1;i++){var h=path[i],p=i?path[i-1]:back,n=path[i+1];
+      if(g.nb[h].length<=2)continue;
+      if(straightest(g,h,p)===n)continue;
+      var hv=unit(P[p],P[h]),v=unit(P[h],P[n]),cr=hv.x*v.y-hv.y*v.x;
+      return{at:i,turn:cr>0?'tl':'tr',path:path,steps:path.length-1};
+    }
+    return{at:-1,turn:'ts',path:path,steps:path.length-1};
+  }
+  function bearing(a,b){var y=Math.sin((b.lng-a.lng)*Math.PI/180)*Math.cos(b.lat*Math.PI/180),x=Math.cos(a.lat*Math.PI/180)*Math.sin(b.lat*Math.PI/180)-Math.sin(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.cos((b.lng-a.lng)*Math.PI/180);return(Math.atan2(y,x)*180/Math.PI+360)%360}
+  function step(s){
+    if(s.status!=='playing')return;
+    var g=s.g,P=g.pts,h=s.snake[0],p=s.snake[1];
+    var opts=g.nb[h].filter(function(o){return o!==p});
+    if(!opts.length){s.status='over';s.cause='entrou numa rua sem saída';log(s,'sem saída no ponto '+h);return}
+    var nxt=opts[0];
+    if(opts.length>1){
+      var hv=unit(P[p],P[h]),pick=-1,bd=-2;
+      if(s.want){var wv=wantVec(s.want,hv);
+        opts.forEach(function(o){var v=unit(P[h],P[o]),dd=v.x*wv[0]+v.y*wv[1];if(dd>bd+1e-9){bd=dd;pick=o}});
+        if(bd>=TURN_MIN){log(s,'virou para '+PT[s.want]+' no cruzamento '+h);s.want=null}else pick=-1}
+      if(pick<0){bd=-2;opts.forEach(function(o){var v=unit(P[h],P[o]),dd=v.x*hv.x+v.y*hv.y;if(dd>bd+1e-9){bd=dd;pick=o}})}
+      nxt=pick;
+    }
+    var eat=nxt===s.food,body=(eat||s.grow>0)?s.snake:s.snake.slice(0,-1);
+    if(body.indexOf(nxt)>=0){s.status='over';s.cause='bateu no próprio corpo';log(s,'bateu no corpo no ponto '+nxt);return}
+    s.snake.unshift(nxt);
+    if(eat){s.score++;s.grow+=3;log(s,'comeu no ponto '+nxt+' (pontos '+s.score+')');placeFood(s);if(s.food==null){s.status='won';log(s,'encheu as ruas')}}
+    if(s.grow>0)s.grow--;else s.snake.pop();
+    s.tick++;
+  }
+  function delay(s){return Math.max(70,170-s.score*4)}
+  function replay(g,seed,inputs,upto){
+    var s=create(g,seed),k=0,rec=inputs.slice();
+    s.inputs=[];
+    while(s.status==='playing'&&(upto==null||s.tick<upto)){
+      while(k<rec.length&&rec[k][0]===s.tick){turn(s,rec[k][1]);k++}
+      step(s);
+    }
+    return s;
+  }
+  return {buildGraph:buildGraph,create:create,turn:turn,step:step,delay:delay,replay:replay,hint:hint,pathToFood:pathToFood,bearing:bearing,HW:HW,PT:PT};
+})();
+// ===== CORE-END =====
+// ===== Cobrinha no Street View (1ª pessoa) =====
+// Mesmas ruas do modo mapa (OpenStreetMap via /api/streets), mas você vê pelos olhos da cobrinha no Street View.
+// Um único panorama do Google por visita: a cada passo só muda a posição dentro dele.
+(function(){
+var VERSION='sv-1.0.0';
+var $=function(id){return document.getElementById(id)};
+var errors=[];
+window.addEventListener('error',function(e){errors.push((e.message||'erro')+' @'+(e.lineno||'?'));if(errors.length>12)errors.shift()});
+function toast(t,ms){var el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){el.style.display='none'},ms||2600)}
+function note(t){$('notetx').textContent=t;$('note').style.display=t?'block':'none'}
+$('noteclose').onclick=function(){note('')};
+var top=$('top'),wrap=$('wrap');
+var touch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+var qs=new URLSearchParams(location.search);
+var place={name:'Avenida Paulista, São Paulo',lat:-23.5614,lon:-46.6559};
+if(isFinite(parseFloat(qs.get('lat')))&&isFinite(parseFloat(qs.get('lon'))))place={name:'Ponto vindo do modo mapa',lat:+qs.get('lat'),lon:+qs.get('lon')};
+var STEP=10;          // metros entre pontos (as fotos do Street View ficam a ~10 m)
+var HALF=350;         // área de jogo: quadrado de 700 m em volta do ponto escolhido
+var gmap=null,pano=null,svc=null,gReady=false,gErr='';
+var state=null,paused=false,loading=false,replayMode=null,lastOpts={},timer=null;
+var svMiss=0,svOk=true,svStatus='-',lastHint=null,foodMk=null,bodyMk=[];
+var best=+(localStorage.getItem('cobrinha_sv_recorde')||0);$('hi').textContent=best;
+function layout(){wrap.style.top=top.offsetHeight+'px'}
+window.addEventListener('resize',layout);layout();
+// ---------- Google: chave do servidor ----------
+var HINT={ApiNotActivatedMapError:'Ative a "Maps JavaScript API" no projeto do Google Cloud.',BillingNotEnabledMapError:'Ative o faturamento (billing) no projeto do Google Cloud.',RefererNotAllowedMapError:'Libere este site nas restrições da chave no Google Cloud.',InvalidKeyMapError:'A chave do Google parece inválida.'};
+(function(){function grab(a){var t=Array.prototype.map.call(a,function(x){return String(x&&x.message||x)}).join(' ');var m=t.match(/Google Maps JavaScript API (?:error|warning): (\w+)/);if(m){if(!gErr||/MapError$/.test(m[1]))gErr=m[1];errors.push('google: '+m[1]);if(/MapError$/.test(m[1]))fail()}}
+['error','warn'].forEach(function(k){var o=console[k];console[k]=function(){try{grab(arguments)}catch(e){}return o.apply(console,arguments)}})})();
+function fail(why){if(state&&state.status==='playing')endGame(true);showCard('noggl',why||('O Google recusou a chave'+(gErr?' ('+gErr+')':'')+'. '+(HINT[gErr]||'')))}
+function boot(){
+fetch('/api/maps-key',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+.then(function(d){var key=String(d&&d.key||'').trim();if(!key){fail('A chave do Google Maps não está configurada na Vercel (GOOGLE_MAPS_API_KEY). O Street View só funciona com ela.');return}
+window.gm_authFailure=function(){errors.push('google: chave recusada');fail()};
+window.__svReady=function(){try{initGoogle()}catch(e){errors.push('google: '+e.message);fail('Não consegui abrir o Google Maps ('+e.message+').')}};
+var s=document.createElement('script');s.async=true;
+s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(key)+'&callback=__svReady&loading=async&v=weekly&language=pt-BR&region=BR';
+s.onerror=function(){errors.push('google: script não carregou');fail('Não consegui carregar o Google Maps (internet ou bloqueador).')};
+document.head.appendChild(s)})
+.catch(function(e){errors.push('chave: '+e.message);fail('Não consegui buscar a chave do Google Maps no servidor.')});
+}
+function initGoogle(){
+var g=google.maps;
+gmap=new g.Map($('map'),{center:{lat:place.lat,lng:place.lon},zoom:+(qs.get('z')||17),streetViewControl:false,mapTypeControl:false,fullscreenControl:false,clickableIcons:false,gestureHandling:'greedy'});
+svc=new g.StreetViewService();
+var cov=new g.StreetViewCoverageLayer();cov.setMap(gmap);  // ruas com Street View em azul
+gmap.addListener('idle',function(){if(state&&state.status==='playing')return;var c=gmap.getCenter();if(Math.abs(c.lat()-place.lat)>1e-4||Math.abs(c.lng()-place.lon)>1e-4)place={name:'Ponto escolhido no mapa',lat:+c.lat().toFixed(6),lon:+c.lng().toFixed(6)}});
+gReady=true;window.__sv={get state(){return state},get pano(){return pano},map:gmap};
+showCard('ready');
+}
+// ---------- ruas (mesma fonte do modo mapa) ----------
+var OVERPASS=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+function okOsm(d,allowEmpty){if(!d||!Array.isArray(d.elements))throw new Error('resposta sem dados');
+if(d.remark&&/error|timed out|runtime|rate|memory/i.test(d.remark))throw new Error(String(d.remark).slice(0,80));
+if(!allowEmpty&&!d.elements.some(function(x){return x.type==='way'}))throw new Error('resposta vazia');return d}
+function fetchStreets(bb){
+var q='[out:json][timeout:25];way["highway"~"'+Core.HW.source.replace(/\\/g,'')+'"]('+bb.s+','+bb.w+','+bb.n+','+bb.e+');out geom;';
+var srcs=[{name:'site',url:'/api/streets?v=2&s='+bb.s+'&w='+bb.w+'&n='+bb.n+'&e='+bb.e,ms:45000,empty:true}];
+OVERPASS.forEach(function(u){srcs.push({name:u.split('/')[2],url:u,post:true,ms:25000})});
+var i=0,why=[];
+function next(){if(i>=srcs.length)return Promise.reject(new Error(why.join(' / ')));
+var src=srcs[i++],ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},src.ms);
+var init=src.post?{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}}:{};if(ctl)init.signal=ctl.signal;
+return fetch(src.url,init).then(function(r){clearTimeout(to);if(!r.ok)return r.text().then(function(t){var m='';try{m=JSON.parse(t).error||''}catch(e){}throw new Error('HTTP '+r.status+(m?' ('+m+')':''))});return r.json()})
+.then(function(d){okOsm(d,src.empty);d.src=src.name==='site'?'site/'+(d.src||'?'):src.name;return d})
+.catch(function(e){clearTimeout(to);why.push(src.name+': '+(e&&e.name==='AbortError'?'demorou demais':e.message));errors.push('ruas: '+why[why.length-1]);return next()})}
+return next();
+}
+var gcache={};
+function loadStreets(bb){var k=JSON.stringify(bb);
+if(!gcache[k])gcache[k]=fetchStreets(bb).then(function(osm){var g=Core.buildGraph(osm,bb,STEP);g.src=osm.src;g.got=osm.elements.filter(function(x){return x.type==='way'}).length;return g});
+gcache[k].catch(function(){delete gcache[k]});return gcache[k]}
+function r6(v){return Math.round(v*1e6)/1e6}
+function boxAround(lat,lon){var dl=HALF/110574,dg=HALF/(111320*Math.cos(lat*Math.PI/180));return{s:r6(lat-dl),w:r6(lon-dg),n:r6(lat+dl),e:r6(lon+dg)}}
+// ---------- partida ----------
+function startGame(opts){
+if(!gReady||loading)return;opts=opts||{};lastOpts=opts;
+stop();state=null;loading=true;showCard('loading');
+var c=opts.bb?{lat:(opts.bb.s+opts.bb.n)/2,lon:(opts.bb.w+opts.bb.e)/2}:{lat:place.lat,lon:place.lon};
+var bb=opts.bb||boxAround(c.lat,c.lon);
+loadStreets(bb).then(function(g){
+if(g.pts.length<30){loading=false;errors.push('poucas ruas: '+g.got+' vias de '+g.src);showCard('few',g);return}
+if(opts.hash&&g.hash!==opts.hash){errors.push('ruas mudaram: '+opts.hash+' -> '+g.hash);toast('As ruas mudaram no OpenStreetMap desde essa partida, então a reprodução pode sair diferente.',5000)}
+var seed=opts.seed!=null?opts.seed:(Math.random()*4294967296)>>>0;
+var s=Core.create(g,seed),h=g.pts[s.snake[0]];
+// confere se tem Street View perto do começo antes de entrar
+svc.getPanorama({location:{lat:h.lat,lng:h.lng},radius:60,source:google.maps.StreetViewSource.OUTDOOR},function(data,status){
+loading=false;
+if(status!=='OK'){errors.push('sem street view no começo: '+status);showCard('nosvstart',{s:s,opts:opts});return}
+begin(s,opts);
+});
+},function(e){loading=false;showCard('neterr',e.message)});
+}
+function begin(s,opts){
+state=s;state.place={name:place.name,lat:r6(place.lat),lon:r6(place.lon)};state.startedAt=new Date().toISOString();
+replayMode=opts.inputs?{inputs:opts.inputs.slice(),k:0,upto:opts.upto}:null;
+paused=false;$('pause').textContent='Pausar';svMiss=0;
+var g=google.maps,h=cur();
+if(!pano){pano=new g.StreetViewPanorama($('pano'),{position:h,pov:{heading:headBearing(),pitch:0},zoom:0,disableDefaultUI:true,clickToGo:false,linksControl:false,panControl:false,zoomControl:false,addressControl:true,addressControlOptions:{position:g.ControlPosition.BOTTOM_CENTER},motionTracking:false,motionTrackingControl:false,fullscreenControl:false,scrollwheel:false,showRoadLabels:true,visible:true});
+pano.addListener('status_changed',function(){svStatus=pano.getStatus();var ok=svStatus==='OK';if(!ok&&state&&state.status==='playing'){svMiss++;errors.push('sem street view: '+svStatus+' perto do ponto '+state.snake[0])}showNoSV(!ok)});
+pano.addListener('pano_changed',function(){if(state)pano.setPov({heading:headBearing(),pitch:0})});
+}else{pano.setPosition(h);pano.setVisible(true)}
+wrap.classList.add('playing');hideCard();
+toast(replayMode?'Reproduzindo a partida do feedback.':'◀ ▶ (ou A/D) viram no próximo cruzamento. ▲ segue reto.',3500);
+render();schedule();
+}
+function cur(){var p=state.g.pts[state.snake[0]];return{lat:p.lat,lng:p.lng}}
+function headBearing(){if(!state)return 0;var P=state.g.pts;return Core.bearing(P[state.snake[1]],P[state.snake[0]])}
+function schedule(){clearTimeout(timer);timer=setTimeout(tick,Math.max(450,1000-state.score*25))}
+function stop(){clearTimeout(timer);timer=null}
+function tick(){
+if(!state||state.status!=='playing')return;
+if(paused){schedule();return}
+if(replayMode){var rm=replayMode;while(rm.k<rm.inputs.length&&rm.inputs[rm.k][0]===state.tick){Core.turn(state,rm.inputs[rm.k][1]);rm.k++}
+if(rm.upto!=null&&state.tick>=rm.upto){endGame(false,'fim do trecho gravado');return}}
+var sc=state.score;Core.step(state);
+if(state.score>sc)toast('Comeu! +3 de tamanho',1200);
+render();
+if(state.status!=='playing'){endGame(false);return}
+schedule();
+}
+function endGame(quit,why){
+stop();
+if(quit&&state&&state.status==='playing'){state.status='over';state.cause='desistiu'}
+if(state&&!replayMode&&state.score>best){best=state.score;localStorage.setItem('cobrinha_sv_recorde',best);$('hi').textContent=best}
+showCard('over',why);
+}
+function backToMap(){stop();state=null;replayMode=null;wrap.classList.remove('playing');if(pano)pano.setVisible(false);showNoSV(false);if(gmap)google.maps.event.trigger(gmap,'resize');showCard('ready')}
+// ---------- desenho: Street View + marcadores + minimapa + dica ----------
+var FOOD_ICON='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="36" r="24" fill="#ef4444" stroke="#fff" stroke-width="4"/><path d="M32 12c2-6 8-8 12-8-1 5-5 9-12 8z" fill="#22c55e"/></svg>');
+var BODY_ICON='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="16" fill="#22c55e" stroke="#052e16" stroke-width="4"/></svg>');
+function render(){
+if(!state)return;
+var g=google.maps,P=state.g.pts,h=cur(),hb=headBearing();
+if(pano){pano.setPosition(h);pano.setPov({heading:hb,pitch:0})}
+if(!foodMk&&pano)foodMk=new g.Marker({map:pano,title:'Comida',icon:{url:FOOD_ICON,scaledSize:new g.Size(64,64)}});
+if(foodMk){if(state.food!=null){foodMk.setPosition({lat:P[state.food].lat,lng:P[state.food].lng});foodMk.setVisible(true)}else foodMk.setVisible(false)}
+// corpo perto da cabeça aparece nas fotos (dá pra ver onde ele cruza na sua frente)
+var near=[];for(var i=2;i<state.snake.length&&near.length<25;i++){var p=P[state.snake[i]];if(dist(p,P[state.snake[0]])<120)near.push(p)}
+while(bodyMk.length<near.length&&pano)bodyMk.push(new g.Marker({map:pano,title:'Corpo da cobrinha',icon:{url:BODY_ICON,scaledSize:new g.Size(40,40)}}));
+bodyMk.forEach(function(m,k){if(k<near.length){m.setPosition({lat:near[k].lat,lng:near[k].lng});m.setVisible(true)}else m.setVisible(false)});
+lastHint=Core.hint(state);drawHint();drawMini();hud();
+}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function showNoSV(on){svOk=!on;$('nosv').style.display=on&&state&&state.status==='playing'?'block':'none'}
+var ARROW={tl:'⬅',tr:'➡',ts:'⬆'},WORD={tl:'Vire à esquerda',tr:'Vire à direita',ts:'Siga em frente'};
+function m5(n){return Math.max(5,Math.round(n/5)*5)}
+function drawHint(){
+var hn=lastHint,st=state.g.step;
+if(!hn){$('harrow').textContent='⛔';$('htext').textContent='Sem caminho até a comida';$('hsub').textContent='O corpo está no caminho. Dê a volta.';}
+else{var food=m5(hn.steps*st);
+if(hn.at<0){$('harrow').textContent='⬆';$('htext').textContent='Siga em frente';$('hsub').textContent='Comida a '+food+' m'}
+else{$('harrow').textContent=ARROW[hn.turn];$('htext').textContent=WORD[hn.turn]+(hn.at===0?' agora':' em '+m5(hn.at*st)+' m');$('hsub').textContent='Comida a '+food+' m pelas ruas'}}
+var w=state.want;$('want').style.display=w?'block':'none';if(w)$('want').textContent='Próxima curva: '+Core.PT[w];
+}
+function drawMini(){
+var cv=$('mini'),dpr=window.devicePixelRatio||1,W=cv.clientWidth||200,H=cv.clientHeight||200;
+if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}
+var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+var P=state.g.pts,nb=state.g.nb,hd=P[state.snake[0]],k=Math.min(W,H)/320; // ~320 m de lado
+var a=-headBearing()*Math.PI/180; // gira para a frente ficar para cima
+var cs=Math.cos(a),sn=Math.sin(a);
+function xy(p){var x=p.x-hd.x,y=p.y-hd.y;var rx=x*cs-y*sn,ry=x*sn+y*cs;return[W/2+rx*k,H*0.62-ry*k]}
+c.lineCap='round';c.lineJoin='round';
+c.strokeStyle='#ffffff55';c.lineWidth=3;c.beginPath();
+nb.forEach(function(l,i){l.forEach(function(j){if(j<i)return;var A=xy(P[i]),B=xy(P[j]);c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1])})});c.stroke();
+if(lastHint){c.strokeStyle='#facc15';c.lineWidth=3;c.setLineDash([5,5]);c.beginPath();lastHint.path.forEach(function(i,n){var A=xy(P[i]);n?c.lineTo(A[0],A[1]):c.moveTo(A[0],A[1])});c.stroke();c.setLineDash([])}
+c.strokeStyle='#22c55e';c.lineWidth=6;c.beginPath();state.snake.forEach(function(i,n){var A=xy(P[i]);n?c.lineTo(A[0],A[1]):c.moveTo(A[0],A[1])});c.stroke();
+if(state.food!=null){var F=xy(P[state.food]);F[0]=Math.max(8,Math.min(W-8,F[0]));F[1]=Math.max(8,Math.min(H-8,F[1]));c.fillStyle='#ef4444';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(F[0],F[1],6,0,7);c.fill();c.stroke()}
+var Hh=xy(hd);c.fillStyle='#fff';c.beginPath();c.moveTo(Hh[0],Hh[1]-9);c.lineTo(Hh[0]-6,Hh[1]+6);c.lineTo(Hh[0]+6,Hh[1]+6);c.closePath();c.fill();
+}
+function hud(){$('sc').textContent=state.score;$('ln').textContent=state.snake.length}
+// ---------- controles ----------
+var KEYS={ArrowLeft:'tl',a:'tl',A:'tl',ArrowRight:'tr',d:'tr',D:'tr',ArrowUp:'ts',w:'ts',W:'ts'};
+function turn(d){if(state&&!paused&&!replayMode&&state.status==='playing'){Core.turn(state,d);drawHint()}}
+document.addEventListener('keydown',function(e){
+if(/INPUT|TEXTAREA/.test(e.target.tagName)||!state||state.status!=='playing')return;
+if(e.key===' '||e.key==='p'||e.key==='P'||e.key==='Escape'){e.preventDefault();setPause(!paused);return}
+if(KEYS[e.key]){e.preventDefault();turn(KEYS[e.key])}
+});
+var t0=null,tl=$('touch');
+tl.addEventListener('touchstart',function(e){var t=e.touches[0];t0={x:t.clientX,y:t.clientY};e.preventDefault()},{passive:false});
+tl.addEventListener('touchmove',function(e){if(!t0)return;var t=e.touches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y;if(Math.max(Math.abs(dx),Math.abs(dy))<30)return;
+turn(Math.abs(dx)>Math.abs(dy)?(dx>0?'tr':'tl'):'ts');t0=null;e.preventDefault()},{passive:false});
+Array.prototype.forEach.call($('pad').querySelectorAll('button'),function(b){b.addEventListener('pointerdown',function(e){e.preventDefault();turn(b.dataset.d)})});
+$('pause').onclick=function(){setPause(!paused)};
+function setPause(p){if(!state||state.status!=='playing')return;paused=p;$('pause').textContent=p?'Continuar':'Pausar';if(p)showCard('paused');else{hideCard();schedule()}}
+// ---------- cartões ----------
+function btn(t,cls,fn){var b=document.createElement('button');b.type='button';b.className=cls;b.textContent=t;b.onclick=fn;return b}
+function hideCard(){$('ov').style.display='none'}
+function showCard(kind,extra){
+var ct=$('ct'),cp=$('cp'),cb=$('cb');cb.innerHTML='';$('ov').style.display='flex';
+if(kind==='ready'){ct.textContent='Escolha onde jogar';cp.textContent='Arraste o mapa ou busque um lugar. Ruas em azul têm Street View. Você vê pelos olhos da cobrinha: ◀ ▶ viram no próximo cruzamento e a seta amarela mostra o caminho até a comida.';cb.appendChild(btn('Jogar aqui','b1',function(){startGame()}))}
+else if(kind==='loading'){ct.textContent='Carregando as ruas…';cp.textContent='Baixando as ruas em volta deste ponto.'}
+else if(kind==='few'){ct.textContent='Poucas ruas aqui';cp.textContent='Não achei ruas ligadas entre si em volta deste ponto.'+(extra&&extra.src?' (Recebi '+extra.got+' vias de '+extra.src+'.)':'');cb.appendChild(btn('Escolher outro lugar','b1',backToMap))}
+else if(kind==='neterr'){ct.textContent='Não consegui baixar as ruas';cp.textContent='O serviço de ruas do OpenStreetMap não respondeu ('+(extra||'erro')+'). Tente de novo em alguns segundos.';cb.appendChild(btn('Tentar de novo','b1',function(){startGame(lastOpts)}));cb.appendChild(btn('Trocar de lugar','bw',backToMap))}
+else if(kind==='nosvstart'){ct.textContent='Sem Street View aqui';cp.textContent='O Google não tem fotos de rua perto do começo da partida. Escolha um ponto numa rua azul do mapa.';cb.appendChild(btn('Trocar de lugar','b1',backToMap));cb.appendChild(btn('Jogar só com o minimapa','bw',function(){begin(extra.s,extra.opts)}))}
+else if(kind==='noggl'){ct.textContent='Street View indisponível';cp.textContent=(extra||'O Google Maps não carregou.')+' O modo mapa continua funcionando.';var a=document.createElement('a');a.href='cobrinha-no-mapa.html';a.textContent='Ir para o modo mapa';a.className='b1';a.style.cssText='text-decoration:none;border-radius:10px;padding:10px 14px;font-weight:600';cb.appendChild(a)}
+else if(kind==='paused'){ct.textContent='Pausado';cp.textContent='Pontos: '+state.score+' · Tamanho: '+state.snake.length;cb.appendChild(btn('Continuar','b1',function(){setPause(false)}));cb.appendChild(btn('Desistir','bw',function(){paused=false;endGame(true)}))}
+else if(kind==='over'){var why={'bateu no próprio corpo':'A cobrinha bateu no próprio corpo.','entrou numa rua sem saída':'A cobrinha entrou numa rua sem saída.','desistiu':'Você desistiu.'}[state.cause]||(state.status==='won'?'Você encheu as ruas!':'Fim.');
+ct.textContent=replayMode?'Fim da reprodução':'Fim de jogo';cp.textContent=(extra?extra+'. ':'')+why+' Pontos: '+state.score+' · Tamanho: '+state.snake.length+' · Recorde: '+best;
+cb.appendChild(btn('Jogar de novo','b1',function(){replayMode=null;startGame({bb:state.g.bb})}));cb.appendChild(btn('Trocar de lugar','bw',backToMap));cb.appendChild(btn('Feedback','b3',openFb))}
+}
+// ---------- feedback e replay ----------
+function rumo(b){return['norte','nordeste','leste','sudeste','sul','sudoeste','oeste','noroeste'][Math.round(b/45)%8]}
+function fbText(){
+var L=[],s=state;
+L.push('### FEEDBACK Cobrinha no Street View '+VERSION+' ('+new Date().toLocaleString('pt-BR')+')');
+L.push('Esperado: '+($('fe').value.trim()||'(não preenchido)'));
+L.push('Aconteceu: '+($('fa').value.trim()||'(não preenchido)'));
+if($('fc').value.trim())L.push('Como: '+$('fc').value.trim());
+L.push('Local: '+place.name+' | lat '+place.lat+', lon '+place.lon+(gmap?' | zoom do mapa '+gmap.getZoom():'')+' | Google: '+(gReady?'ok':'não carregou'+(gErr?' ('+gErr+')':'')));
+if(s){var P=s.g.pts,hb=headBearing(),hn=lastHint;
+L.push('Jogo: status '+(paused?'pausado':s.status)+(s.cause?' ('+s.cause+')':'')+' | pontos '+s.score+' | tamanho '+s.snake.length+' | rumo '+rumo(hb)+' ('+Math.round(hb)+'°) | próxima curva '+(s.want?Core.PT[s.want]:'nenhuma')+' | dica '+(hn?(hn.at<0?'seguir em frente':Core.PT[hn.turn]+' em '+hn.at+' passos')+', comida a '+hn.steps+' passos':'sem caminho')+' | passo '+s.tick+(replayMode?' | REPRODUÇÃO':''));
+L.push('Ruas: '+P.length+' pontos, '+s.g.nJ+' cruzamentos, '+s.g.ways+' vias (fonte '+(s.g.src||'?')+'), '+s.g.step+' m por passo | hash '+s.g.hash+' | área '+[s.g.bb.s,s.g.bb.w,s.g.bb.n,s.g.bb.e].join(','));
+L.push('Street View: status '+svStatus+' | pano '+(pano&&pano.getPano?pano.getPano():'-')+' | passos sem foto '+svMiss);
+var H=P[s.snake[0]];L.push('Cabeça: ponto '+s.snake[0]+' ('+H.lat.toFixed(6)+', '+H.lng.toFixed(6)+') | comida: '+(s.food!=null?'ponto '+s.food+' ('+P[s.food].lat.toFixed(6)+', '+P[s.food].lng.toFixed(6)+')':'nenhuma'));
+L.push('Últimos eventos: '+s.events.slice(-8).join(' ; '));}
+else L.push('Jogo: nenhuma partida');
+L.push('Recorde: '+best+' | erros: '+(errors.length?errors.slice(-8).join(' ; '):'nenhum'));
+L.push('Navegador: '+navigator.userAgent+' | tela '+innerWidth+'x'+innerHeight+' @'+(window.devicePixelRatio||1)+'x | toque '+(touch?'sim':'não'));
+if(s)L.push('REPRO:'+JSON.stringify({v:VERSION,mode:'sv',lat:place.lat,lon:place.lon,name:place.name,bb:[s.g.bb.s,s.g.bb.w,s.g.bb.n,s.g.bb.e],step:s.g.step,hash:s.g.hash,seed:s.seed,inputs:s.inputs,upto:(s.status==='playing'||s.cause==='desistiu')?s.tick:null}));
+return L.join('\n');
+}
+function openFb(){if(state&&state.status==='playing'&&!paused)setPause(true);$('fbout').value=fbText();var d=$('fb');d.showModal?d.showModal():d.setAttribute('open','')}
+$('fbbtn').onclick=openFb;
+['fe','fa','fc'].forEach(function(id){$(id).oninput=function(){$('fbout').value=fbText()}});
+$('fbclose').onclick=function(){var d=$('fb');d.close?d.close():d.removeAttribute('open')};
+$('fbcopy').onclick=function(){var t=$('fbout').value;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copiado. Cole no chat.')},function(){$('fbout').select();document.execCommand('copy');toast('Copiado. Cole no chat.')})};
+$('rpgo').onclick=function(){
+var m=$('rp').value.match(/REPRO:(\{.*\})/);if(!m){toast('Não achei a linha REPRO no texto.');return}
+var r;try{r=JSON.parse(m[1])}catch(e){toast('A linha REPRO está quebrada.');return}
+if(r.mode!=='sv'||!r.bb){toast('Esse feedback é do modo mapa. Reproduza lá.',4000);return}
+$('fbclose').onclick();place={name:r.name||'Reprodução',lat:r.lat,lon:r.lon};
+if(state&&state.status==='playing'){stop();state.status='over';state.cause='desistiu'}
+replayMode=null;loading=false;
+startGame({bb:{s:r.bb[0],w:r.bb[1],n:r.bb[2],e:r.bb[3]},hash:r.hash,seed:r.seed,inputs:r.inputs||[],upto:r.upto});
+};
+// ---------- busca ----------
+var res=$('res');
+function goTo(r){res.style.display='none';place={name:r.full||r.title,lat:r.lat,lon:r.lon};if(state&&state.status==='playing')endGame(true);if(gmap){gmap.setCenter({lat:r.lat,lng:r.lon});gmap.setZoom(17)}backToMap()}
+$('sf').onsubmit=function(e){e.preventDefault();var q=$('q').value.trim();if(!q)return;
+var m=q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)\s*$/);if(m){goTo({title:q,lat:+m[1],lon:+m[2]});return}
+fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=pt-BR&q='+encodeURIComponent(q)).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+.then(function(d){res.innerHTML='';if(!d.length){res.style.display='none';toast('Não achei "'+q+'". Tente com cidade ou estado junto.');return}
+d.forEach(function(x){var li=document.createElement('li');li.tabIndex=0;var parts=String(x.display_name).split(', ');li.textContent=parts[0];var sm=document.createElement('small');sm.textContent=parts.slice(1).join(', ');li.appendChild(sm);
+li.onclick=li.onkeydown=function(ev){if(ev.type==='keydown'&&ev.key!=='Enter')return;goTo({title:parts[0],full:x.display_name,lat:+x.lat,lon:+x.lon})};res.appendChild(li)});res.style.display='block'})
+.catch(function(e){errors.push('busca: '+e.message);toast('A busca falhou. Tente "lat, lon".')})};
+showCard('loading');$('ct').textContent='Carregando o mapa…';$('cp').textContent='Só um instante.';
+boot();
+})();
+</script>
+</body>
+</html>

@@ -78,6 +78,7 @@ summary{cursor:pointer;font-weight:600}
   <select id="layer" aria-label="Tipo de mapa">
     <option value="">Carregando…</option>
   </select>
+  <a class="b2" id="tosv" href="cobrinha-street-view.html" style="text-decoration:none;border-radius:10px;padding:10px 14px;font-weight:600;color:#fff">Street View</a>
   <button class="b3" id="fbbtn" type="button">Feedback</button>
 </header>
 
@@ -136,7 +137,9 @@ var Core = (function(){
   function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
   // vetores no mundo: x = leste, y = norte
   var DIRS={up:[0,1],down:[0,-1],left:[-1,0],right:[1,0]};
-  var PT={up:'cima',down:'baixo',left:'esquerda',right:'direita'};
+  // curvas relativas (modo Street View): em relação a quem anda, decididas no cruzamento
+  var REL={tl:1,tr:1,ts:1};
+  var PT={up:'cima',down:'baixo',left:'esquerda',right:'direita',tl:'a esquerda',tr:'a direita',ts:'em frente'};
   var HW=/^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|pedestrian|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$/;
   var TURN_MIN=0.34; // a rua precisa estar a menos de ~70° da seta escolhida
   function fnv(str){var h=0x811c9dc5;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return('0000000'+(h>>>0).toString(16)).slice(-8)}
@@ -227,9 +230,37 @@ var Core = (function(){
   }
   // a seta escolhe a próxima curva; ela vale no próximo cruzamento que tiver rua para aquele lado
   function turn(s,d){
-    if(s.status!=='playing'||!DIRS[d]||s.want===d)return false;
+    if(s.status!=='playing'||!(DIRS[d]||REL[d])||s.want===d)return false;
     s.want=d;s.inputs.push([s.tick,d]);return true;
   }
+  function wantVec(w,hv){if(w==='tl')return[-hv.y,hv.x];if(w==='tr')return[hv.y,-hv.x];if(w==='ts')return[hv.x,hv.y];return DIRS[w]}
+  // escolha padrão num cruzamento: a rua mais reta
+  function straightest(g,h,p){var P=g.pts,hv=unit(P[p],P[h]),pick=-1,bd=-2;g.nb[h].forEach(function(o){if(o===p)return;var v=unit(P[h],P[o]),dd=v.x*hv.x+v.y*hv.y;if(dd>bd+1e-9){bd=dd;pick=o}});return pick}
+  // caminho mais curto (em passos) da cabeça até a comida, sem dar ré e sem passar pelo corpo
+  function pathToFood(s){
+    if(s.food==null||s.status!=='playing')return null;
+    var g=s.g,h=s.snake[0],block={},prev={},q=[h],seen={};
+    s.snake.slice(1,-1).forEach(function(i){block[i]=1});seen[h]=1;prev[h]=-1;
+    var from={};from[h]=s.snake[1];
+    for(var qi=0;qi<q.length;qi++){var c=q[qi];if(c===s.food)break;
+      g.nb[c].forEach(function(o){if(seen[o]||block[o]||o===from[c])return;seen[o]=1;prev[o]=c;from[o]=c;q.push(o)})}
+    if(!seen[s.food])return null;
+    var path=[],x=s.food;while(x!==-1){path.unshift(x);x=prev[x]}
+    return path;
+  }
+  // primeira curva do caminho que não seja a escolha padrão: {at: passos até o cruzamento, turn:'tl'|'tr'|'ts', path}
+  function hint(s){
+    var path=pathToFood(s);if(!path)return null;
+    var g=s.g,P=g.pts,back=s.snake[1];
+    for(var i=0;i<path.length-1;i++){var h=path[i],p=i?path[i-1]:back,n=path[i+1];
+      if(g.nb[h].length<=2)continue;
+      if(straightest(g,h,p)===n)continue;
+      var hv=unit(P[p],P[h]),v=unit(P[h],P[n]),cr=hv.x*v.y-hv.y*v.x;
+      return{at:i,turn:cr>0?'tl':'tr',path:path,steps:path.length-1};
+    }
+    return{at:-1,turn:'ts',path:path,steps:path.length-1};
+  }
+  function bearing(a,b){var y=Math.sin((b.lng-a.lng)*Math.PI/180)*Math.cos(b.lat*Math.PI/180),x=Math.cos(a.lat*Math.PI/180)*Math.sin(b.lat*Math.PI/180)-Math.sin(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.cos((b.lng-a.lng)*Math.PI/180);return(Math.atan2(y,x)*180/Math.PI+360)%360}
   function step(s){
     if(s.status!=='playing')return;
     var g=s.g,P=g.pts,h=s.snake[0],p=s.snake[1];
@@ -238,7 +269,7 @@ var Core = (function(){
     var nxt=opts[0];
     if(opts.length>1){
       var hv=unit(P[p],P[h]),pick=-1,bd=-2;
-      if(s.want){var wv=DIRS[s.want];
+      if(s.want){var wv=wantVec(s.want,hv);
         opts.forEach(function(o){var v=unit(P[h],P[o]),dd=v.x*wv[0]+v.y*wv[1];if(dd>bd+1e-9){bd=dd;pick=o}});
         if(bd>=TURN_MIN){log(s,'virou para '+PT[s.want]+' no cruzamento '+h);s.want=null}else pick=-1}
       if(pick<0){bd=-2;opts.forEach(function(o){var v=unit(P[h],P[o]),dd=v.x*hv.x+v.y*hv.y;if(dd>bd+1e-9){bd=dd;pick=o}})}
@@ -261,11 +292,11 @@ var Core = (function(){
     }
     return s;
   }
-  return {buildGraph:buildGraph,create:create,turn:turn,step:step,delay:delay,replay:replay,HW:HW,PT:PT};
+  return {buildGraph:buildGraph,create:create,turn:turn,step:step,delay:delay,replay:replay,hint:hint,pathToFood:pathToFood,bearing:bearing,HW:HW,PT:PT};
 })();
 // ===== CORE-END =====
 (function(){
-var VERSION='3.1.3';
+var VERSION='3.2.0';
 var $=function(id){return document.getElementById(id)};
 var errors=[];
 window.addEventListener('error',function(e){errors.push((e.message||'erro')+' @'+(e.lineno||'?'));if(errors.length>10)errors.shift()});
@@ -607,6 +638,8 @@ return lines.join('\n');
 function refreshFb(){$('fbout').value=fbText()}
 function openFb(){if(state&&state.status==='playing'&&!paused)setPause(true);refreshFb();$('fb').showModal?$('fb').showModal():$('fb').setAttribute('open','')}
 $('fbbtn').onclick=openFb;
+// abre o modo Street View no mesmo ponto do mapa
+$('tosv').onclick=function(e){e.preventDefault();var c=M?M.center():{lat:place.lat,lng:place.lon};location.href='cobrinha-street-view.html?lat='+(+c.lat).toFixed(6)+'&lon='+(+c.lng).toFixed(6)};
 ['f1','f2','f3'].forEach(function(id){$(id).addEventListener('input',refreshFb)});
 $('fbclose').onclick=function(){$('fb').close()};
 $('copy').onclick=function(){
