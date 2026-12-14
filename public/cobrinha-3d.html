@@ -65,7 +65,7 @@ summary{cursor:pointer;font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 #wrap.playing #cross{display:none}
-#map{background:#9fb4c4}
+#map{background:#bcd7ee}#map canvas{display:block}
 #badge:empty{display:none}
 #badge{position:absolute;right:10px;bottom:100px;z-index:600;background:#0b1f16cc;color:#fff;border-radius:8px;padding:3px 8px;font-size:12px;pointer-events:none}
 .maplibregl-ctrl-attrib{font-size:11px}
@@ -94,7 +94,7 @@ summary{cursor:pointer;font-weight:600}
   </form>
   <a class="b2" id="tomap" href="cobrinha-no-mapa.html" style="text-decoration:none;border-radius:10px;padding:10px 14px;font-weight:600;color:#fff">Modo mapa</a>
   <select id="qual" aria-label="Qualidade do 3D" style="border-radius:10px;border:0;min-height:42px;padding:0 8px;background:#ffffff22;color:#fff"><option value="alta" style="color:#000">Qualidade alta</option><option value="media" style="color:#000">Qualidade média</option></select>
-  <button class="b2" id="rend" type="button">3D grátis</button>
+  <select id="rend" aria-label="Tipo de 3D" style="border-radius:10px;border:0;min-height:42px;padding:0 8px;background:#ffffff22;color:#fff"><option value="three" style="color:#000">3D próprio</option><option value="google" style="color:#000">Google 3D</option><option value="free" style="color:#000">Mapa grátis</option></select>
   <button class="b3" id="fbbtn" type="button">Feedback</button>
 </header>
 <div id="wrap">
@@ -294,11 +294,12 @@ var Core = (function(){
 // ===== CORE-END =====
 // ===== Cobrinha 3D =====
 // Mesmas ruas do modo mapa (OpenStreetMap via /api/streets), desenhadas num mapa 3D com câmera atrás da cabeça.
-// Dois tipos de mapa 3D:
+// Três tipos de 3D:
+//  - three:  cidade 3D própria desenhada com three.js a partir do OpenStreetMap (padrão, grátis, nítida a qualquer distância)
 //  - google: mapa 3D fotorrealista do Google (1 carregamento cobrado por visita, a câmera não gera custo extra)
 //  - free:   MapLibre + OpenFreeMap com prédios do OpenStreetMap em 3D (grátis, sem chave)
 (function(){
-var VERSION='3d-1.1.0';
+var VERSION='3d-2.0.0';
 var $=function(id){return document.getElementById(id)};
 var errors=[];
 window.addEventListener('error',function(e){errors.push((e.message||'erro')+' @'+(e.lineno||'?'));if(errors.length>12)errors.shift()});
@@ -310,7 +311,7 @@ var touch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 var qs=new URLSearchParams(location.search);
 var place={name:'Avenida Paulista, São Paulo',lat:-23.5614,lon:-46.6559};
 if(isFinite(parseFloat(qs.get('lat')))&&isFinite(parseFloat(qs.get('lon'))))place={name:'Ponto vindo do modo mapa',lat:+qs.get('lat'),lon:+qs.get('lon')};
-var want3d=qs.get('r')==='free'?'free':'google';
+var want3d=/^(google|free)$/.test(qs.get('r'))?qs.get('r'):'three';
 var STEP=10,HALF=350;
 // qualidade: o mapa 3D do Google fica borrado com a câmera rente ao chão, então "Alta" sobe a câmera e vai mais devagar
 var QUAL={alta:{range:210,tilt:58,zoom:18.4,pitch:60,ms:520},media:{range:130,tilt:64,zoom:18.9,pitch:66,ms:440}};
@@ -323,9 +324,9 @@ window.addEventListener('resize',layout);layout();
 function r6(v){return Math.round(v*1e6)/1e6}
 function loadScript(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.async=true;s.onload=ok;s.onerror=function(){no(new Error('não carregou '+src.split('/')[2]))};document.head.appendChild(s)})}
 function loadCss(href){var l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l)}
-function setRendBtn(){$('rend').textContent=R&&R.name==='google'?'3D grátis':'3D Google';$('badge').textContent=R?(R.name==='google'?'Mapa 3D do Google':'Mapa 3D grátis (OpenStreetMap)'):''}
-$('qual').value=qual;$('qual').onchange=function(){qual=$('qual').value;Q=QUAL[qual];localStorage.setItem('cobrinha_3d_qual',qual);if(state&&state.status==='playing'){tickMs=delayFor(state.score);toast('Qualidade '+(qual==='alta'?'alta':'média')+'.')}if(R&&R.name==='free')toast('Na qualidade alta do mapa grátis o efeito completo vale ao recarregar a página.',3500)};
-$('rend').onclick=function(){var c=R?R.getCenter():{lat:place.lat,lng:place.lon};var u=new URL(location.href);u.searchParams.set('lat',(+c.lat).toFixed(6));u.searchParams.set('lon',(+c.lng).toFixed(6));u.searchParams.set('r',R&&R.name==='google'?'free':'google');location.href=u.toString()};
+function setRendBtn(){$('rend').value=R?R.name:want3d;$('badge').textContent=R?({google:'Mapa 3D do Google',free:'Mapa 3D grátis (OpenStreetMap)',three:'3D próprio · dados © colaboradores do OpenStreetMap'}[R.name]):''}
+$('qual').value=qual;$('qual').onchange=function(){qual=$('qual').value;Q=QUAL[qual];localStorage.setItem('cobrinha_3d_qual',qual);if(state&&state.status==='playing'){tickMs=delayFor(state.score);toast('Qualidade '+(qual==='alta'?'alta':'média')+'.')}if(R&&R.name!=='google')toast('As sombras e a nitidez mudam ao recarregar a página.',3500)};
+$('rend').onchange=function(){var c=R?R.getCenter():{lat:place.lat,lng:place.lon};var u=new URL(location.href);u.searchParams.set('lat',(+c.lat).toFixed(6));u.searchParams.set('lon',(+c.lng).toFixed(6));u.searchParams.set('r',$('rend').value);location.href=u.toString()};
 
 // ---------- erros do Google ----------
 var gErr='',gDone=false;
@@ -338,7 +339,7 @@ else if(/maps3d|Map Tiles|Tiles API|PERMISSION_DENIED|3D map/i.test(t)){var s=t.
 function googleFailed(why){if(gDone||want3d!=='google'||(R&&R.name!=='google'))return;gDone=true;whyFree=why;errors.push('3d google falhou: '+why);
 if(state&&state.status==='playing'){stop();state.status='over';state.cause='mapa 3D falhou'}
 var c=R?R.getCenter():{lat:place.lat,lng:place.lon};try{R&&R.destroy()}catch(e){}R=null;place={name:place.name,lat:c.lat,lon:c.lng};
-note(why+' Mudei para o mapa 3D grátis (prédios do OpenStreetMap).');startFree()}
+note(why+' Mudei para o 3D próprio (ruas e prédios do OpenStreetMap).');startThree()}
 
 // ---------- mapa 3D do Google ----------
 function startGoogle(){
@@ -432,6 +433,173 @@ destroy:function(){map.remove()},
 stats:function(){return 'grátis (MapLibre + OpenFreeMap)'+(ready?' carregou':' sem terminar de carregar')}
 }}
 
+// ---------- 3D próprio (three.js + ruas e prédios do OpenStreetMap, sem custo do Google) ----------
+var COL={sky:0xbcd7ee,ground:0xcfcabd,walk:0xcdc6b8,road:0x596170,pave:0xb9b1a3,line:0xf5f5f0,park:0x9fd17f,wood:0x78b062,water:0x6db2e3,trunk:0x7a5a3a,leaf:0x4f9a45};
+var RW={motorway:16,trunk:15,primary:14,secondary:12,tertiary:10,unclassified:8,residential:8,living_street:6,pedestrian:6,motorway_link:8,trunk_link:8,primary_link:8,secondary_link:8,tertiary_link:7};
+var WALLS=[0xf1ede6,0xe8e1d5,0xdcd5ca,0xefe4d2,0xd9dee4,0xe6dccd,0xf3eee3,0xd2cbc0];
+var Q3D='[out:json][timeout:25];(way["building"]{b};way["leisure"~"^(park|garden|pitch|playground|nature_reserve)$"]{b};way["landuse"~"^(grass|forest|recreation_ground|village_green|meadow|cemetery|reservoir|basin)$"]{b};way["natural"~"^(water|wood|scrub|grassland)$"]{b};);out tags geom;';
+var d3cache={};
+function load3d(bb){var k=JSON.stringify(bb);
+if(!d3cache[k])d3cache[k]=fetchOsm('/api/osm3d?v=1&s='+bb.s+'&w='+bb.w+'&n='+bb.n+'&e='+bb.e,Q3D.split('{b}').join('('+bb.s+','+bb.w+','+bb.n+','+bb.e+')'),'prédios');
+d3cache[k].catch(function(){delete d3cache[k]});return d3cache[k]}
+function startThree(){
+if($('cross'))$('cross').style.display='none';
+showCard('loading');$('ct').textContent='Montando a cidade em 3D…';$('cp').textContent='Baixando ruas e prédios do OpenStreetMap.';
+(window.THREE?Promise.resolve():loadScript('three-0.149.0.min.js')).then(function(){R=ThreeR(window.THREE);setRendBtn();preview()})
+.catch(function(e){errors.push('three: '+e.message);showCard('fatal','Não consegui abrir o 3D ('+e.message+').')});
+}
+// monta a cidade em volta do ponto escolhido e mostra de cima, girando devagar
+function preview(){
+if(!R||R.name!=='three'||(state&&state.status==='playing'))return;
+var bb=boxAround(place.lat,place.lon);
+return Promise.all([loadStreets(bb),load3d(bb).catch(function(e){errors.push('prédios: '+e.message);return null})]).then(function(res){
+if(!R||R.name!=='three')return;R.build(res[0],res[1]);if(!state||state.status!=='playing')R.orbit();if(!state&&!loading)showCard('ready')},
+function(e){if(!state&&!loading)showCard('neterr',e.message)});
+}
+function ThreeR(T){
+var el=$('map');el.innerHTML='';
+var hi=qual==='alta';
+var rd=new T.WebGLRenderer({antialias:hi,powerPreference:'high-performance'});
+rd.setPixelRatio(Math.min(hi?2:1,window.devicePixelRatio||1));
+rd.shadowMap.enabled=hi;rd.shadowMap.type=T.PCFSoftShadowMap;
+el.appendChild(rd.domElement);
+rd.domElement.addEventListener('webglcontextlost',function(){errors.push('WebGL perdido')});
+var gpu='?';try{var gl=rd.getContext(),di=gl.getExtension('WEBGL_debug_renderer_info');gpu=String(gl.getParameter(di?di.UNMASKED_RENDERER_WEBGL:gl.RENDERER)).slice(0,60)}catch(e){}
+var sc=new T.Scene();sc.background=new T.Color(COL.sky);sc.fog=new T.Fog(COL.sky,300,900);
+var cam=new T.PerspectiveCamera(55,1,1,3000);
+sc.add(new T.HemisphereLight(0xffffff,0x8d8a7a,0.66));
+var sun=new T.DirectionalLight(0xfff1dc,0.66);sun.castShadow=hi;sun.shadow.mapSize.set(2048,2048);
+var SC=sun.shadow.camera;SC.left=-120;SC.right=120;SC.top=120;SC.bottom=-120;SC.near=10;SC.far=700;sun.shadow.bias=-0.0008;sun.shadow.normalBias=0.4;
+sc.add(sun);sc.add(sun.target);
+var SUN=new T.Vector3(-0.5,1,0.45).normalize().multiplyScalar(320);
+var ground=new T.Mesh(new T.PlaneGeometry(8000,8000),new T.MeshLambertMaterial({color:COL.ground}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=hi;sc.add(ground);
+var city=new T.Group();sc.add(city);
+var vmat=new T.MeshLambertMaterial({vertexColors:true}),Z2=[0.02,0.02];
+// janelas: textura pequena repetida a cada 4 m de parede e 3,2 m de altura (os cantos ficam lisos para os telhados)
+var wcv=document.createElement('canvas');wcv.width=wcv.height=64;var wx=wcv.getContext('2d');if(wx){wx.fillStyle='#fff';wx.fillRect(0,0,64,64);wx.fillStyle='#93a5b8';wx.fillRect(16,18,32,26);wx.fillStyle='#b4c2d0';wx.fillRect(16,18,32,5)}
+var wtex=new T.CanvasTexture(wcv);wtex.wrapS=wtex.wrapT=T.RepeatWrapping;wtex.anisotropy=Math.min(8,rd.capabilities.getMaxAnisotropy?rd.capabilities.getMaxAnisotropy():1);
+var bmat=new T.MeshLambertMaterial({vertexColors:true,map:wtex});
+var builtKey='',info={b:0,p:0,w:0,r:0,t:0,src:'-'},O=null;
+function P(lat,lng){return[(lng-O.lng0)*O.kx,-(lat-O.lat0)*O.ky]}
+function num(v){var m=String(v==null?'':v).match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN}
+function hash(n){n=(n^61)^(n>>>16);n=n+(n<<3);n=n^(n>>>4);n=Math.imul(n,0x27d4eb2d);return(n^(n>>>15))>>>0}
+function MB(){var pos=[],nor=[],col=[],uv=[];return{
+tri:function(a,b,c,n,ca,cb,cc,ua,ub,uc){cb=cb||ca;cc=cc||ca;ua=ua||Z2;ub=ub||Z2;uc=uc||Z2;
+var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+if((uy*vz-uz*vy)*n[0]+(uz*vx-ux*vz)*n[1]+(ux*vy-uy*vx)*n[2]<0){var t=b;b=c;c=t;t=cb;cb=cc;cc=t;t=ub;ub=uc;uc=t}
+uv.push(ua[0],ua[1],ub[0],ub[1],uc[0],uc[1]);
+pos.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+[ca,cb,cc].forEach(function(k){nor.push(n[0],n[1],n[2]);col.push(k.r,k.g,k.b)})},
+flat:function(pts,y,cl){if(pts.length<3)return;var f;try{f=T.ShapeUtils.triangulateShape(pts.map(function(p){return new T.Vector2(p[0],p[1])}),[])}catch(e){return}
+var self=this;f.forEach(function(t){var A=pts[t[0]],B=pts[t[1]],C=pts[t[2]];self.tri([A[0],y,A[1]],[B[0],y,B[1]],[C[0],y,C[1]],[0,1,0],cl)})},
+quad:function(a,b,w,y,cl){var dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<0.01)return;var nx=-dz/l*w/2,nz=dx/l*w/2;
+var A=[a[0]+nx,y,a[1]+nz],B=[b[0]+nx,y,b[1]+nz],C=[b[0]-nx,y,b[1]-nz],D=[a[0]-nx,y,a[1]-nz];this.tri(A,B,C,[0,1,0],cl);this.tri(A,C,D,[0,1,0],cl)},
+disc:function(p,r,y,cl,n){n=n||10;for(var i=0;i<n;i++){var a1=i/n*6.2832,a2=(i+1)/n*6.2832;this.tri([p[0],y,p[1]],[p[0]+Math.cos(a1)*r,y,p[1]+Math.sin(a1)*r],[p[0]+Math.cos(a2)*r,y,p[1]+Math.sin(a2)*r],[0,1,0],cl)}},
+mesh:function(mat){if(!pos.length)return null;var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeBoundingSphere();return new T.Mesh(g,mat||vmat)},
+size:function(){return pos.length/9}}}
+function C(hex,k){var c=new T.Color(hex);if(k!=null)c.multiplyScalar(k);return c}
+function ring(geom){var p=geom.map(function(g){return P(g.lat,g.lon)});if(p.length>1){var a=p[0],b=p[p.length-1];if(Math.abs(a[0]-b[0])<0.01&&Math.abs(a[1]-b[1])<0.01)p.pop()}return p}
+function area(p){var s=0;for(var i=0;i<p.length;i++){var a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2}
+function inPoly(x,z,p){var c=false;for(var i=0,j=p.length-1;i<p.length;j=i++){var a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function bHeight(t,id){var h=num(t.height);if(!(h>0)){var lv=num(t['building:levels']);if(lv>0)h=lv*3.1+1.2}
+if(!(h>0))h=/^(house|detached|semidetached_house|terrace|garage|garages|shed|hut|kiosk|bungalow|cabin|carport|roof|service)$/.test(t.building)?5+id%3:8+(id%6)*2.5;
+return Math.min(h,450)}
+function bMin(t,h){var m=num(t.min_height);if(!(m>=0)){var l=num(t['building:min_level']);m=l>0?l*3.1:0}if(t.building==='roof'&&!m)m=Math.max(0,h-1.2);return Math.min(m,h-0.5)}
+function dispose(o){o.traverse(function(x){if(x.geometry)x.geometry.dispose()});while(o.children.length)o.remove(o.children[0])}
+function build(g,d3){
+var key=JSON.stringify(g.bb)+(d3?'+'+d3.elements.length:'-');if(key===builtKey)return;builtKey=key;
+dispose(city);info={b:0,p:0,w:0,r:0,t:0,src:d3?d3.src:'sem prédios'};
+var lat0=(g.bb.s+g.bb.n)/2;O={lat0:lat0,lng0:(g.bb.w+g.bb.e)/2,kx:111320*Math.cos(lat0*Math.PI/180),ky:110574};
+// chão: áreas verdes e água
+var land=MB(),trees=[];
+(d3?d3.elements:[]).forEach(function(w){var t=w.tags||{};if(t.building||!w.geometry)return;var p=ring(w.geometry);if(p.length<3)return;
+var water=t.natural==='water'||/^(reservoir|basin)$/.test(t.landuse||'')||!!t.water,wood=/^(wood|scrub)$/.test(t.natural||'')||t.landuse==='forest';
+if(water){land.flat(p,0.03,C(COL.water));info.w++;return}
+land.flat(p,0.02,C(wood?COL.wood:COL.park,t.leisure==='pitch'?1.06:1));info.p++;
+if(t.leisure==='pitch'||t.leisure==='playground')return;
+var a=Math.abs(area(p)),n=Math.min(wood?90:50,Math.floor(a/(wood?90:220))),x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+p.forEach(function(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])});
+var r=hash(w.id);for(var i=0,k=0;i<n&&k<n*4;k++){r=hash(r+k);var x=x0+(r%1000)/1000*(x1-x0);r=hash(r);var z=z0+(r%1000)/1000*(z1-z0);if(inPoly(x,z,p)){trees.push([x,z,0.8+(r%100)/180]);i++}}});
+var lm=land.mesh();if(lm){lm.receiveShadow=hi;city.add(lm)}
+// ruas: calçada mais larga por baixo, asfalto e faixa no meio das ruas largas
+var walk=MB(),road=MB(),line=MB();
+(g.osm||[]).forEach(function(w){if(!w.geometry||!w.tags)return;var hw=w.tags.highway,wd=RW[hw]||7,p=w.geometry.map(function(q){return P(q.lat,q.lon)});
+var pav=/^(pedestrian|living_street)$/.test(hw),cl=C(pav?COL.pave:COL.road),y=wd>=12?0.08:0.07;info.r++;
+for(var i=0;i<p.length;i++){walk.disc(p[i],wd/2+1.6,0.05,C(COL.walk),8);road.disc(p[i],wd/2,y,cl,10);
+if(i){walk.quad(p[i-1],p[i],wd+3.2,0.05,C(COL.walk));road.quad(p[i-1],p[i],wd,y,cl);
+if(wd>=10&&!pav){var a=p[i-1],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(var s=2;s+3<L;s+=9){var f0=s/L,f1=(s+3)/L;line.quad([a[0]+(b[0]-a[0])*f0,a[1]+(b[1]-a[1])*f0],[a[0]+(b[0]-a[0])*f1,a[1]+(b[1]-a[1])*f1],0.35,y+0.02,C(COL.line))}}}}});
+[walk,road,line].forEach(function(m){var x=m.mesh();if(x){x.receiveShadow=hi;city.add(x)}});
+// prédios: paredes com a base um pouco mais escura e telhado plano
+var bm=MB();
+(d3?d3.elements:[]).forEach(function(w){var t=w.tags||{};if(!t.building||!w.geometry)return;var p=ring(w.geometry);if(p.length<3)return;
+var h=bHeight(t,w.id),m=bMin(t,h),hs=hash(w.id),wc=C(WALLS[hs%WALLS.length]),lo=C(WALLS[hs%WALLS.length],h>30?0.8:0.74),rf=C(WALLS[(hs>>3)%WALLS.length],0.86),sg=area(p)>0?1:-1;
+for(var i=0;i<p.length;i++){var a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<0.05)continue;
+var n=[sg*dz/l,0,-sg*dx/l],A=[a[0],m,a[1]],B=[b[0],m,b[1]],Cc=[b[0],h,b[1]],D=[a[0],h,a[1]],bl=m>0.5?wc:lo;
+var u0=0.15,u1=u0+Math.max(1,Math.round(l/4)),v0=m/3.2,v1=Math.max(v0+0.3,h/3.2-0.25);
+bm.tri(A,B,Cc,n,bl,bl,wc,[u0,v0],[u1,v0],[u1,v1]);bm.tri(A,Cc,D,n,bl,wc,wc,[u0,v0],[u1,v1],[u0,v1])}
+bm.flat(p,h,rf);if(m>0.5)bm.flat(p,m,C(WALLS[hs%WALLS.length],0.6));info.b++});
+var bmm=bm.mesh(bmat);if(bmm){bmm.castShadow=hi;bmm.receiveShadow=hi;city.add(bmm)}
+// árvores dos parques (instanciadas)
+info.t=trees.length=Math.min(trees.length,900);
+if(trees.length){var tk=new T.InstancedMesh(new T.CylinderGeometry(0.28,0.4,2.4,5),new T.MeshLambertMaterial({color:COL.trunk}),trees.length),lf=new T.InstancedMesh(new T.ConeGeometry(2.4,6,7),new T.MeshLambertMaterial({color:COL.leaf}),trees.length),M=new T.Matrix4(),S=new T.Vector3(),Qt=new T.Quaternion(),V=new T.Vector3();
+trees.forEach(function(q,i){S.set(q[2],q[2],q[2]);M.compose(V.set(q[0],1.2*q[2],q[1]),Qt,S);tk.setMatrixAt(i,M);M.compose(V.set(q[0],5*q[2],q[1]),Qt,S);lf.setMatrixAt(i,M)});
+lf.castShadow=tk.castShadow=hi;city.add(tk);city.add(lf)}
+}
+// cobrinha: bolinhas lado a lado formam um corpo liso; uma cópia translúcida aparece só quando um prédio tapa a cobrinha
+var MAXS=4000,sg=new T.SphereGeometry(1,14,10),M4=new T.Matrix4(),Sv=new T.Vector3(),Pv=new T.Vector3(),Qi=new T.Quaternion();
+var body=new T.InstancedMesh(sg,new T.MeshLambertMaterial({color:0xffffff}),MAXS);body.castShadow=hi;body.frustumCulled=false;body.count=0;sc.add(body);
+var ghost=new T.InstancedMesh(sg,new T.MeshBasicMaterial({color:0x86efac,transparent:true,opacity:0.38,depthWrite:false,depthFunc:T.GreaterDepth}),MAXS);ghost.frustumCulled=false;ghost.count=0;ghost.renderOrder=5;sc.add(ghost);
+var BODY=C(0x22c55e),STRIPE=C(0x15803d);
+var head=new T.Group();sc.add(head);
+var hm=new T.Mesh(sg,new T.MeshLambertMaterial({color:0x4ade80}));hm.scale.set(2.1,1.8,2.5);hm.castShadow=hi;head.add(hm);
+var hg=new T.Mesh(sg,ghost.material);hg.scale.copy(hm.scale);hg.renderOrder=5;head.add(hg);
+[-1,1].forEach(function(sx){var e=new T.Mesh(sg,new T.MeshLambertMaterial({color:0xffffff}));e.scale.setScalar(0.62);e.position.set(sx*0.95,0.9,1.5);head.add(e);
+var pu=new T.Mesh(sg,new T.MeshBasicMaterial({color:0x111111}));pu.scale.setScalar(0.32);pu.position.set(sx*1.05,1.0,1.98);head.add(pu)});
+head.visible=false;
+// comida: pedra que brilha, auréola e um feixe de luz para achar de longe
+var food=new T.Group();sc.add(food);food.visible=false;
+var gem=new T.Mesh(new T.IcosahedronGeometry(1.8,0),new T.MeshLambertMaterial({color:0xff4d4d,emissive:0xff1f1f,emissiveIntensity:0.85}));gem.castShadow=hi;food.add(gem);
+var cv=document.createElement('canvas');cv.width=cv.height=64;var cx=cv.getContext('2d');if(cx){var gr=cx.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,170,120,1)');gr.addColorStop(0.35,'rgba(255,80,60,0.55)');gr.addColorStop(1,'rgba(255,60,60,0)');cx.fillStyle=gr;cx.fillRect(0,0,64,64)}
+var halo=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),blending:T.AdditiveBlending,depthWrite:false,transparent:true}));halo.scale.set(11,11,1);food.add(halo);
+var beam=new T.Mesh(new T.CylinderGeometry(0.7,0.7,90,10,1,true),new T.MeshBasicMaterial({color:0xff7a7a,transparent:true,opacity:0.2,blending:T.AdditiveBlending,depthWrite:false}));beam.position.y=45;food.add(beam);
+var fl=new T.PointLight(0xff5544,1.3,32);fl.position.y=3;food.add(fl);
+// caminho até a comida: pontinhos amarelos no asfalto
+var MAXH=240,dots=new T.InstancedMesh(new T.CircleGeometry(0.75,10),new T.MeshBasicMaterial({color:0xfacc15,transparent:true,opacity:0.9,depthWrite:false}),MAXH);dots.count=0;dots.frustumCulled=false;dots.renderOrder=2;sc.add(dots);
+var DQ=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2);
+var mode='orbit',orbitA=0.6,lastT=0,raf2=0,W0=0,H0=0;
+function fit(){var w=el.clientWidth||innerWidth,h=el.clientHeight||innerHeight;if(w!==W0||h!==H0){W0=w;H0=h;rd.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}}
+function render(){fit();rd.render(sc,cam)}
+function idle(now){raf2=requestAnimationFrame(idle);if(mode!=='orbit')return;var dt=Math.min(0.1,(now-(lastT||now))/1000);lastT=now;orbitA+=dt*0.07;
+var R0=430;cam.position.set(Math.cos(orbitA)*R0,330,Math.sin(orbitA)*R0);cam.lookAt(0,0,0);sun.position.set(SUN.x,SUN.y,SUN.z);sun.target.position.set(0,0,0);render()}
+raf2=requestAnimationFrame(idle);
+function place3(c,hd){var h=P(c.lat,c.lng),b=hd*Math.PI/180,fx=Math.sin(b),fz=-Math.cos(b),D=24,Hc=15,A=16;
+cam.position.set(h[0]-fx*D,Hc,h[1]-fz*D);cam.lookAt(h[0]+fx*A,1.5,h[1]+fz*A);sun.position.set(h[0]+SUN.x,SUN.y,h[1]+SUN.z);sun.target.position.set(h[0],0,h[1])}
+var api={name:'three',
+getCenter:function(){return{lat:place.lat,lng:place.lon}},
+setPickView:function(){mode='orbit';preview()},
+setElev:function(){},
+build:build,orbit:function(){mode='orbit';body.count=ghost.count=dots.count=0;head.visible=food.visible=false},
+prepare:function(c,done){mode='play';place3(c,c.heading);render();setTimeout(done,60)},
+startPlay:function(){mode='play'},
+frame:function(c,pts,fd,now,x){if(!O)return;mode='play';x=x||{};
+var poly=pts.map(function(p){return P(p.lat,p.lng)}),cum=[0];for(var i=1;i<poly.length;i++)cum.push(cum[i-1]+Math.hypot(poly[i][0]-poly[i-1][0],poly[i][1]-poly[i-1][1]));
+var L=cum[cum.length-1],gap=Math.max(0.75,L/MAXS),n=0,j=1,tr=x.travel||0;
+for(var s=1.2;s<=L&&n<MAXS;s+=gap){while(j<poly.length-1&&cum[j]<s)j++;var a=poly[j-1],b=poly[j],f=cum[j]>cum[j-1]?(s-cum[j-1])/(cum[j]-cum[j-1]):0;
+var r=s<L*0.65?1.45:1.45-(s-L*0.65)/(L*0.35)*0.85;Pv.set(a[0]+(b[0]-a[0])*f,r+0.15,a[1]+(b[1]-a[1])*f);Sv.set(r,r,r);M4.compose(Pv,Qi,Sv);body.setMatrixAt(n,M4);
+var st=Math.floor((tr-s)/4);body.setColorAt(n,((st%2)+2)%2?STRIPE:BODY);n++}
+body.count=ghost.count=n;body.instanceMatrix.needsUpdate=true;if(body.instanceColor)body.instanceColor.needsUpdate=true;
+ghost.instanceMatrix.array.set(body.instanceMatrix.array.subarray(0,n*16));ghost.instanceMatrix.needsUpdate=true;
+var h=poly[0];head.visible=true;head.position.set(h[0],1.85,h[1]);head.rotation.y=Math.PI-c.heading*Math.PI/180;
+if(fd){var q=P(fd.lat,fd.lng),t=now/1000;food.visible=true;food.position.set(q[0],0,q[1]);gem.position.y=3.2+Math.sin(t*2.2)*0.6;gem.rotation.y=t*1.4;gem.rotation.x=t*0.7;halo.position.y=gem.position.y;halo.scale.setScalar(10+Math.sin(t*4)*1.2)}else food.visible=false;
+var hp=x.hint||[],k=0;for(var m=1;m<hp.length;m++){var A=P(hp[m-1].lat,hp[m-1].lng),B=P(hp[m].lat,hp[m].lng),l=Math.hypot(B[0]-A[0],B[1]-A[1]);for(var u=0;u<l&&k<MAXH;u+=3.4){Pv.set(A[0]+(B[0]-A[0])*u/l,0.13,A[1]+(B[1]-A[1])*u/l);Sv.set(1,1,1);M4.compose(Pv,DQ,Sv);dots.setMatrixAt(k++,M4)}}
+dots.count=k;dots.instanceMatrix.needsUpdate=true;
+place3(c,c.heading);render()},
+stopPlay:function(){api.orbit()},
+destroy:function(){cancelAnimationFrame(raf2);try{rd.dispose()}catch(e){}el.innerHTML=''},
+stats:function(){return '3D próprio (three.js r149, '+gpu+') | '+info.b+' prédios, '+info.p+' áreas verdes, '+info.w+' água, '+info.t+' árvores (fonte '+info.src+') | '+info.r+' vias desenhadas | qualidade '+(hi?'alta (sombras)':'média')},
+info:function(){return info},renderer:rd,_dbg:{sc:sc,cam:cam,city:city}};
+return api}
+
 // ---------- ruas (mesma fonte do modo mapa) ----------
 var OVERPASS=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.private.coffee/api/interpreter'];
 function okOsm(d,allowEmpty){if(!d||!Array.isArray(d.elements))throw new Error('resposta sem dados');
@@ -439,7 +607,9 @@ if(d.remark&&/error|timed out|runtime|rate|memory/i.test(d.remark))throw new Err
 if(!allowEmpty&&!d.elements.some(function(x){return x.type==='way'}))throw new Error('resposta vazia');return d}
 function fetchStreets(bb){
 var q='[out:json][timeout:25];way["highway"~"'+Core.HW.source.replace(/\\/g,'')+'"]('+bb.s+','+bb.w+','+bb.n+','+bb.e+');out geom;';
-var srcs=[{name:'site',url:'/api/streets?v=2&s='+bb.s+'&w='+bb.w+'&n='+bb.n+'&e='+bb.e,ms:45000,empty:true}];
+return fetchOsm('/api/streets?v=2&s='+bb.s+'&w='+bb.w+'&n='+bb.n+'&e='+bb.e,q,'ruas')}
+function fetchOsm(site,q,label){
+var srcs=[{name:'site',url:site,ms:50000,empty:true}];
 OVERPASS.forEach(function(u){srcs.push({name:u.split('/')[2],url:u,post:true,ms:25000})});
 var i=0,why=[];
 function next(){if(i>=srcs.length)return Promise.reject(new Error(why.join(' / ')));
@@ -447,12 +617,12 @@ var src=srcs[i++],ctl=window.AbortController?new AbortController():null,to=setTi
 var init=src.post?{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}}:{};if(ctl)init.signal=ctl.signal;
 return fetch(src.url,init).then(function(r){clearTimeout(to);if(!r.ok)return r.text().then(function(t){var m='';try{m=JSON.parse(t).error||''}catch(e){}throw new Error('HTTP '+r.status+(m?' ('+m+')':''))});return r.json()})
 .then(function(d){okOsm(d,src.empty);d.src=src.name==='site'?'site/'+(d.src||'?'):src.name;return d})
-.catch(function(e){clearTimeout(to);why.push(src.name+': '+(e&&e.name==='AbortError'?'demorou demais':e.message));errors.push('ruas: '+why[why.length-1]);return next()})}
+.catch(function(e){clearTimeout(to);why.push(src.name+': '+(e&&e.name==='AbortError'?'demorou demais':e.message));errors.push(label+': '+why[why.length-1]);return next()})}
 return next();
 }
 var gcache={};
 function loadStreets(bb){var k=JSON.stringify(bb);
-if(!gcache[k])gcache[k]=fetchStreets(bb).then(function(osm){var g=Core.buildGraph(osm,bb,STEP);g.src=osm.src;g.got=osm.elements.filter(function(x){return x.type==='way'}).length;return g});
+if(!gcache[k])gcache[k]=fetchStreets(bb).then(function(osm){var g=Core.buildGraph(osm,bb,STEP);g.src=osm.src;g.osm=osm.elements.filter(function(x){return x.type==='way'&&x.geometry&&x.tags&&Core.HW.test(x.tags.highway||'')&&x.tags.area!=='yes'});g.got=osm.elements.filter(function(x){return x.type==='way'}).length;return g});
 gcache[k].catch(function(){delete gcache[k]});return gcache[k]}
 function boxAround(lat,lon){var dl=HALF/110574,dg=HALF/(111320*Math.cos(lat*Math.PI/180));return{s:r6(lat-dl),w:r6(lon-dg),n:r6(lat+dl),e:r6(lon+dg)}}
 // altitude do terreno (o mapa 3D do Google mede a câmera a partir do nível do mar)
@@ -476,8 +646,9 @@ if(!R||loading)return;opts=opts||{};lastOpts=opts;
 stop();state=null;loading=true;showCard('loading');
 var c=R.getCenter();if(!opts.bb)place={name:place.name,lat:r6(c.lat),lon:r6(c.lng)};
 var bb=opts.bb||boxAround(place.lat,place.lon);
-Promise.all([loadStreets(bb),R.name==='google'?loadElev(bb):Promise.resolve(null)]).then(function(res){
-loading=false;var g=res[0];if(res[1])R.setElev(res[1]);
+var three=R.name==='three';
+Promise.all([loadStreets(bb),R.name==='google'?loadElev(bb):three?load3d(bb).catch(function(e){errors.push('prédios: '+e.message);return null}):Promise.resolve(null)]).then(function(res){
+loading=false;var g=res[0];if(three){if(!R||R.name!=='three')return;R.build(g,res[1]);if(!res[1])toast('Não consegui baixar os prédios agora. Dá para jogar só com as ruas.',4000)}else if(res[1])R.setElev(res[1]);
 if(g.pts.length<30){errors.push('poucas ruas: '+g.got+' vias de '+g.src);showCard('few',g);return}
 if(opts.hash&&g.hash!==opts.hash){errors.push('ruas mudaram: '+opts.hash+' -> '+g.hash);toast('As ruas mudaram no OpenStreetMap desde essa partida, então a reprodução pode sair diferente.',5000)}
 var seed=opts.seed!=null?opts.seed:(Math.random()*4294967296)>>>0;
@@ -498,7 +669,7 @@ toast(replayMode?'Reproduzindo a partida do feedback.':'◀ ▶ (ou A/D) viram n
 lastHint=Core.hint(state);drawHint();drawMini();hud();
 cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)});
 }
-function delayFor(sc){return Math.max(260,Q.ms-sc*10)} // 10 m por passo
+function delayFor(sc){return Math.max(260,(R&&R.name==='three'?430:Q.ms)-sc*10)} // 10 m por passo
 function stop(){cancelAnimationFrame(raf);raf=0}
 function doTick(now){
 if(replayMode){var rm=replayMode;while(rm.k<rm.inputs.length&&rm.inputs[rm.k][0]===state.tick){Core.turn(state,rm.inputs[rm.k][1]);rm.k++}
@@ -522,7 +693,7 @@ var ha=P[prevSnake[0]],hb=P[cur[0]],tgt=ha===hb?Core.bearing(P[cur[1]],hb):Core.
 var dt=Math.min(0.1,(now-(loop.t||now))/1000);loop.t=now;
 camH=camH==null?tgt:(camH+angDiff(camH,tgt)*Math.min(1,dt*3.5)+360)%360;
 fpsN++;if(now-fpsT>1000){fps=fpsN;fpsN=0;fpsT=now}
-try{R.frame({lat:pts[0].lat,lng:pts[0].lng,heading:camH},pts,state.food!=null?P[state.food]:null,now)}catch(e){errors.push('desenho: '+e.message)}
+try{R.frame({lat:pts[0].lat,lng:pts[0].lng,heading:camH},pts,state.food!=null?P[state.food]:null,now,{travel:(state.tick+f)*state.g.step,hint:lastHint?lastHint.path.map(function(i){return P[i]}):null})}catch(e){errors.push('desenho: '+e.message)}
 }
 function endGame(quit,why){
 stop();
@@ -579,7 +750,8 @@ function btn(t,cls,fn){var b=document.createElement('button');b.type='button';b.
 function hideCard(){$('ov').style.display='none'}
 function showCard(kind,extra){
 var ct=$('ct'),cp=$('cp'),cb=$('cb');cb.innerHTML='';$('ov').style.display='flex';
-if(kind==='ready'){ct.textContent='Escolha onde jogar';cp.textContent='Arraste o mapa ou busque um lugar e toque em Jogar aqui. A câmera vai atrás da cabeça da cobrinha: ◀ ▶ viram no próximo cruzamento e a seta amarela mostra o caminho até a comida.';cb.appendChild(btn('Jogar aqui','b1',function(){startGame()}))}
+if(kind==='ready'&&R&&R.name==='three'){ct.textContent='Pronto para jogar';cp.textContent='Cidade em volta de '+place.name+'. Para trocar de lugar, busque acima ou escolha no modo mapa. A câmera vai atrás da cobrinha: ◀ ▶ viram no próximo cruzamento e os pontinhos amarelos mostram o caminho até a comida.';cb.appendChild(btn('Jogar aqui','b1',function(){startGame()}));var am=document.createElement('a');am.href='cobrinha-no-mapa.html';am.textContent='Escolher no mapa';am.className='bw';am.style.cssText='text-decoration:none;border-radius:10px;padding:10px 14px;font-weight:600';cb.appendChild(am)}
+else if(kind==='ready'){ct.textContent='Escolha onde jogar';cp.textContent='Arraste o mapa ou busque um lugar e toque em Jogar aqui. A câmera vai atrás da cabeça da cobrinha: ◀ ▶ viram no próximo cruzamento e a seta amarela mostra o caminho até a comida.';cb.appendChild(btn('Jogar aqui','b1',function(){startGame()}))}
 else if(kind==='loading'){ct.textContent='Carregando as ruas…';cp.textContent='Baixando as ruas em volta deste ponto.'}
 else if(kind==='few'){ct.textContent='Poucas ruas aqui';cp.textContent='Não achei ruas ligadas entre si em volta deste ponto.'+(extra&&extra.src?' (Recebi '+extra.got+' vias de '+extra.src+'.)':'');cb.appendChild(btn('Escolher outro lugar','b1',backToMap))}
 else if(kind==='neterr'){ct.textContent='Não consegui baixar as ruas';cp.textContent='O serviço de ruas do OpenStreetMap não respondeu ('+(extra||'erro')+'). Tente de novo em alguns segundos.';cb.appendChild(btn('Tentar de novo','b1',function(){startGame(lastOpts)}));cb.appendChild(btn('Trocar de lugar','bw',backToMap))}
@@ -626,7 +798,7 @@ startGame({bb:{s:r.bb[0],w:r.bb[1],n:r.bb[2],e:r.bb[3]},hash:r.hash,seed:r.seed,
 };
 // ---------- busca ----------
 var res=$('res');
-function goTo(r){res.style.display='none';place={name:r.full||r.title,lat:r.lat,lon:r.lon};if(state&&state.status==='playing')endGame(true);if(R)R.setPickView(r.lat,r.lon);backToMap()}
+function goTo(r){res.style.display='none';place={name:r.full||r.title,lat:r6(r.lat),lon:r6(r.lon)};if(state&&state.status==='playing')endGame(true);if(state&&R)R.stopPlay();state=null;if(R)R.setPickView(r.lat,r.lon);backToMap()}
 $('sf').onsubmit=function(e){e.preventDefault();var q=$('q').value.trim();if(!q)return;
 var m=q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)\s*$/);if(m){goTo({title:q,lat:+m[1],lon:+m[2]});return}
 fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=pt-BR&q='+encodeURIComponent(q)).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
@@ -638,7 +810,7 @@ window.__c3d={get state(){return state},get R(){return R},get fps(){return fps}}
 showCard('loading');$('ct').textContent='Carregando o mapa 3D…';$('cp').textContent='Só um instante.';
 function hasWebGL(){try{var c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
 if(!hasWebGL()){errors.push('sem WebGL');showCard('fatal','Este navegador não consegue desenhar 3D (WebGL desligado ou sem aceleração de vídeo). Ative a aceleração de hardware nas configurações do navegador ou use outro navegador.')}
-else if(want3d==='free'){whyFree='escolhido no botão';startFree()}else startGoogle();
+else if(want3d==='free'){whyFree='escolhido no botão';startFree()}else if(want3d==='google')startGoogle();else startThree();
 setRendBtn();
 })();
 </script>
