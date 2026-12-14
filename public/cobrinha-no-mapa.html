@@ -78,6 +78,7 @@ summary{cursor:pointer;font-weight:600}
   <select id="layer" aria-label="Tipo de mapa">
     <option value="">Carregando…</option>
   </select>
+  <a class="b2" id="to3d" href="cobrinha-3d.html" style="text-decoration:none;border-radius:10px;padding:10px 14px;font-weight:600;color:#fff">3D</a>
   <a class="b2" id="tosv" href="cobrinha-street-view.html" style="text-decoration:none;border-radius:10px;padding:10px 14px;font-weight:600;color:#fff">Street View</a>
   <button class="b3" id="fbbtn" type="button">Feedback</button>
 </header>
@@ -296,7 +297,7 @@ var Core = (function(){
 })();
 // ===== CORE-END =====
 (function(){
-var VERSION='3.2.0';
+var VERSION='3.3.0';
 var $=function(id){return document.getElementById(id)};
 var errors=[];
 window.addEventListener('error',function(e){errors.push((e.message||'erro')+' @'+(e.lineno||'?'));if(errors.length>10)errors.shift()});
@@ -638,7 +639,8 @@ return lines.join('\n');
 function refreshFb(){$('fbout').value=fbText()}
 function openFb(){if(state&&state.status==='playing'&&!paused)setPause(true);refreshFb();$('fb').showModal?$('fb').showModal():$('fb').setAttribute('open','')}
 $('fbbtn').onclick=openFb;
-// abre o modo Street View no mesmo ponto do mapa
+// abre o modo 3D / Street View no mesmo ponto do mapa
+$('to3d').onclick=function(e){e.preventDefault();var c=M?M.center():{lat:place.lat,lng:place.lon};location.href='cobrinha-3d.html?lat='+(+c.lat).toFixed(6)+'&lon='+(+c.lng).toFixed(6)};
 $('tosv').onclick=function(e){e.preventDefault();var c=M?M.center():{lat:place.lat,lng:place.lon};location.href='cobrinha-street-view.html?lat='+(+c.lat).toFixed(6)+'&lon='+(+c.lng).toFixed(6)};
 ['f1','f2','f3'].forEach(function(id){$(id).addEventListener('input',refreshFb)});
 $('fbclose').onclick=function(){$('fb').close()};
