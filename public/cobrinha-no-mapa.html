@@ -223,17 +223,18 @@ document.head.appendChild(s);
 // O Google às vezes mostra "Ops! Algo deu errado" sem chamar gm_authFailure: pego o código do erro no console e o aviso na tela.
 var gErr='';
 var HINT={ApiNotActivatedMapError:'Ative a "Maps JavaScript API" no projeto do Google Cloud.',BillingNotEnabledMapError:'Ative o faturamento (billing) no projeto do Google Cloud.',RefererNotAllowedMapError:'Libere este site nas restrições da chave no Google Cloud.',InvalidKeyMapError:'A chave está errada: confira o valor da variável na Vercel.',ApiTargetBlockedMapError:'A chave não tem permissão para a Maps JavaScript API.',ExpiredKeyMapError:'A chave expirou: gere outra no Google Cloud.',MissingKeyMapError:'A chave não chegou ao Google.'};
-function googleFailed(){if(M&&M.provider!=='google')return;useOSM('O Google Maps recusou a chave'+(gErr?' ('+gErr+')':'')+'. '+(HINT[gErr]||'Confira a chave e a Maps JavaScript API no Google Cloud.')+' Usando OpenStreetMap.')}
+function googleFailed(){if(!M||M.provider!=='google')return;useOSM('O Google Maps recusou a chave'+(gErr?' ('+gErr+')':'')+'. '+(HINT[gErr]||'Confira a chave e a Maps JavaScript API no Google Cloud.')+' Usando OpenStreetMap.')}
 (function(){function grab(a){var t=Array.prototype.map.call(a,function(x){return String(x&&x.message||x)}).join(' ');var m=t.match(/Google Maps JavaScript API (?:error|warning): (\w+)/);if(m){if(!gErr||/MapError$/.test(m[1]))gErr=m[1];errors.push('google: '+m[1]);if(/MapError$/.test(m[1]))googleFailed()}}
 ['error','warn'].forEach(function(k){var o=console[k];console[k]=function(){try{grab(arguments)}catch(e){}return o.apply(console,arguments)}})})();
 function useGoogle(){
 var g=google.maps,el=freshMapDiv();
 if(window.MutationObserver)new MutationObserver(function(){if(el.querySelector('.gm-err-container'))setTimeout(googleFailed,300)}).observe(el,{childList:true,subtree:true});
+var polls=0,poll=setInterval(function(){if(++polls>30||!M||M.provider!=='google'){clearInterval(poll);return}if(document.querySelector('.gm-err-container,.gm-err-content')||/(Ops|Oops)! (Algo deu errado|Something went wrong)/.test(el.textContent||'')){clearInterval(poll);googleFailed()}},1000);
 var gm=new g.Map(el,{center:{lat:place.lat,lng:place.lon},zoom:17,mapTypeId:'roadmap',tilt:0,disableDefaultUI:true,zoomControl:true,clickableIcons:false,gestureHandling:'greedy',keyboardShortcuts:true});
 M={provider:'google',
 layers:{roadmap:'Mapa (Google)',satellite:'Satélite (Google)',hybrid:'Satélite com ruas (Google)',terrain:'Relevo (Google)'},def:'roadmap',
-center:function(){var c=gm.getCenter();return{lat:c.lat(),lng:c.lng()}},
-zoom:function(){return gm.getZoom()},
+center:function(){var c=null;try{c=gm.getCenter()}catch(e){}return c&&c.lat?{lat:c.lat(),lng:c.lng()}:{lat:place.lat,lng:place.lon}},
+zoom:function(){var z=null;try{z=gm.getZoom()}catch(e){}return typeof z==='number'?z:17},
 setView:function(lat,lon,z){gm.setCenter({lat:lat,lng:lon});if(z!=null)gm.setZoom(z)},
 fitBounds:function(s,n,w,e,mz){g.event.addListenerOnce(gm,'idle',function(){if(gm.getZoom()>mz)gm.setZoom(mz)});gm.fitBounds(new g.LatLngBounds({lat:s,lng:w},{lat:n,lng:e}))},
 lock:function(on){gm.setOptions({gestureHandling:on?'none':'greedy',zoomControl:!on,keyboardShortcuts:!on,disableDoubleClickZoom:on})},
