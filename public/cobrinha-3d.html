@@ -93,6 +93,7 @@ summary{cursor:pointer;font-weight:600}
     <ul id="res" role="listbox"></ul>
   </form>
   <a class="b2" id="tomap" href="cobrinha-no-mapa.html" style="text-decoration:none;border-radius:10px;padding:10px 14px;font-weight:600;color:#fff">Modo mapa</a>
+  <select id="qual" aria-label="Qualidade do 3D" style="border-radius:10px;border:0;min-height:42px;padding:0 8px;background:#ffffff22;color:#fff"><option value="alta" style="color:#000">Qualidade alta</option><option value="media" style="color:#000">Qualidade média</option></select>
   <button class="b2" id="rend" type="button">3D grátis</button>
   <button class="b3" id="fbbtn" type="button">Feedback</button>
 </header>
@@ -297,7 +298,7 @@ var Core = (function(){
 //  - google: mapa 3D fotorrealista do Google (1 carregamento cobrado por visita, a câmera não gera custo extra)
 //  - free:   MapLibre + OpenFreeMap com prédios do OpenStreetMap em 3D (grátis, sem chave)
 (function(){
-var VERSION='3d-1.0.1';
+var VERSION='3d-1.1.0';
 var $=function(id){return document.getElementById(id)};
 var errors=[];
 window.addEventListener('error',function(e){errors.push((e.message||'erro')+' @'+(e.lineno||'?'));if(errors.length>12)errors.shift()});
@@ -311,6 +312,9 @@ var place={name:'Avenida Paulista, São Paulo',lat:-23.5614,lon:-46.6559};
 if(isFinite(parseFloat(qs.get('lat')))&&isFinite(parseFloat(qs.get('lon'))))place={name:'Ponto vindo do modo mapa',lat:+qs.get('lat'),lon:+qs.get('lon')};
 var want3d=qs.get('r')==='free'?'free':'google';
 var STEP=10,HALF=350;
+// qualidade: o mapa 3D do Google fica borrado com a câmera rente ao chão, então "Alta" sobe a câmera e vai mais devagar
+var QUAL={alta:{range:210,tilt:58,zoom:18.4,pitch:60,ms:520},media:{range:130,tilt:64,zoom:18.9,pitch:66,ms:440}};
+var qual=localStorage.getItem('cobrinha_3d_qual');if(!QUAL[qual])qual='alta';var Q=QUAL[qual];
 var R=null,state=null,paused=false,loading=false,replayMode=null,lastOpts={};
 var prevSnake=null,lastTick=0,tickMs=400,raf=0,camH=null,lastHint=null,fps=0,fpsN=0,fpsT=0,whyFree='';
 var best=+(localStorage.getItem('cobrinha_3d_recorde')||0);$('hi').textContent=best;
@@ -320,6 +324,7 @@ function r6(v){return Math.round(v*1e6)/1e6}
 function loadScript(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.async=true;s.onload=ok;s.onerror=function(){no(new Error('não carregou '+src.split('/')[2]))};document.head.appendChild(s)})}
 function loadCss(href){var l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l)}
 function setRendBtn(){$('rend').textContent=R&&R.name==='google'?'3D grátis':'3D Google';$('badge').textContent=R?(R.name==='google'?'Mapa 3D do Google':'Mapa 3D grátis (OpenStreetMap)'):''}
+$('qual').value=qual;$('qual').onchange=function(){qual=$('qual').value;Q=QUAL[qual];localStorage.setItem('cobrinha_3d_qual',qual);if(state&&state.status==='playing'){tickMs=delayFor(state.score);toast('Qualidade '+(qual==='alta'?'alta':'média')+'.')}if(R&&R.name==='free')toast('Na qualidade alta do mapa grátis o efeito completo vale ao recarregar a página.',3500)};
 $('rend').onclick=function(){var c=R?R.getCenter():{lat:place.lat,lng:place.lon};var u=new URL(location.href);u.searchParams.set('lat',(+c.lat).toFixed(6));u.searchParams.set('lon',(+c.lng).toFixed(6));u.searchParams.set('r',R&&R.name==='google'?'free':'google');location.href=u.toString()};
 
 // ---------- erros do Google ----------
@@ -350,8 +355,8 @@ function GoogleR(M3,MK){
 var AM=M3.AltitudeMode||{},MM=M3.MapMode||{};
 var el=new M3.Map3DElement({center:{lat:place.lat,lng:place.lon,altitude:0},range:1600,tilt:0,heading:0,mode:MM.HYBRID||'HYBRID',defaultUIHidden:false});
 $('map').innerHTML='';$('map').appendChild(el);
-var steady=false,t0=Date.now();
-el.addEventListener('gmp-steadychange',function(e){if(e&&e.isSteady)steady=true});
+var steady=false,t0=Date.now(),onSteady=null;
+el.addEventListener('gmp-steadychange',function(e){if(e&&e.isSteady){steady=true;if(onSteady){var f=onSteady;onSteady=null;f()}}});
 el.addEventListener('gmp-error',function(e){var d=e&&(e.message||e.detail&&(e.detail.message||e.detail)||e.error&&e.error.message);googleFailed('O mapa 3D do Google não iniciou'+(d?' ('+String(d).slice(0,140)+')':'')+(gErr?' ['+gErr.slice(0,140)+']':'')+'.')});
 var watchdog=setTimeout(function(){if(!steady)googleFailed('O mapa 3D do Google não terminou de carregar em 30 segundos.')},30000);
 var body=null,head=null,food=null,elevFn=function(){return 0},lastDraw=0;
@@ -367,12 +372,15 @@ if(MK&&MK.PinElement){try{food.appendChild(new MK.PinElement({background:'#ef444
 body.hidden=head.hidden=false;food.hidden=false},
 frame:function(cam,pts,fd,now){
 var alt=elevFn(cam.lat,cam.lng)+2;
-el.center={lat:cam.lat,lng:cam.lng,altitude:alt};el.heading=cam.heading;el.tilt=70;el.range=75;
+el.center={lat:cam.lat,lng:cam.lng,altitude:alt};el.heading=cam.heading;el.tilt=Q.tilt;el.range=Q.range;
 if(now-lastDraw<33)return;lastDraw=now; // ~30 quadros por segundo para as linhas
 setPath(body,pts.map(function(p){return{lat:p.lat,lng:p.lng,altitude:1.5}}));
 setPath(head,pts.slice(0,2).map(function(p){return{lat:p.lat,lng:p.lng,altitude:1.7}}));
 if(fd){food.position={lat:fd.lat,lng:fd.lng,altitude:8};food.hidden=false}else food.hidden=true},
 stopPlay:function(){if(body){body.hidden=head.hidden=true;food.hidden=true}},
+prepare:function(cam,done){var alt=elevFn(cam.lat,cam.lng)+2,fin=false,t;function go(){if(fin)return;fin=true;clearTimeout(t);onSteady=null;done()}
+el.center={lat:cam.lat,lng:cam.lng,altitude:alt};el.heading=cam.heading;el.tilt=Q.tilt;el.range=Q.range;
+setTimeout(function(){if(!fin)onSteady=go},250);t=setTimeout(go,9000)},
 destroy:function(){clearTimeout(watchdog);el.remove()},
 stats:function(){return 'google 3D'+(steady?' carregou':' sem terminar de carregar')+(gErr?' | aviso '+gErr:'')}
 }}
@@ -386,7 +394,7 @@ R=FreeR(window.maplibregl);setRendBtn();
 }).catch(function(e){var m=String(e&&e.message||e);try{var j=JSON.parse(m);m=j.message||m}catch(_){}m=m.slice(0,140);errors.push('maplibre: '+m);showCard('fatal','Não consegui abrir o mapa 3D grátis ('+m+').')});
 }
 function FreeR(ml){
-var map=new ml.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[place.lon,place.lat],zoom:16,pitch:0,maxPitch:80,attributionControl:{compact:true}});
+var map=new ml.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[place.lon,place.lat],zoom:16,pitch:0,maxPitch:80,antialias:qual==='alta',pixelRatio:Math.min(3,window.devicePixelRatio||1),attributionControl:{compact:true}});
 var ready=false,api;
 map.on('error',function(e){var m=e&&e.error&&e.error.message||'erro';errors.push('maplibre: '+m)});
 map.on('load',function(){
@@ -411,9 +419,11 @@ return api={name:'free',map:map,
 getCenter:function(){var c=map.getCenter();return{lat:c.lat,lng:c.lng}},
 setPickView:function(lat,lng){map.jumpTo({center:[lng,lat],zoom:16,pitch:0,bearing:0,padding:{top:0,bottom:0,left:0,right:0}})},
 setElev:function(){},
+prepare:function(cam,done){var fin=false,t;function go(){if(fin)return;fin=true;clearTimeout(t);done()}
+map.jumpTo({center:[cam.lng,cam.lat],bearing:cam.heading,pitch:Q.pitch,zoom:Q.zoom,padding:{top:H()*0.35,bottom:0,left:0,right:0}});map.once('idle',go);t=setTimeout(go,9000)},
 startPlay:function(){['dragPan','scrollZoom','boxZoom','dragRotate','keyboard','doubleClickZoom','touchZoomRotate'].forEach(function(k){map[k]&&map[k].disable()})},
 frame:function(cam,pts,fd,now){
-map.jumpTo({center:[cam.lng,cam.lat],bearing:cam.heading,pitch:70,zoom:19.2,padding:{top:H()*0.42,bottom:0,left:0,right:0}});
+map.jumpTo({center:[cam.lng,cam.lat],bearing:cam.heading,pitch:Q.pitch,zoom:Q.zoom,padding:{top:H()*0.35,bottom:0,left:0,right:0}});
 if(!ready)return;
 map.getSource('cob-snake').setData(band(pts,4.2));map.getSource('cob-head').setData(band(pts.slice(0,2),5));
 var t=now/400,FC={type:'FeatureCollection',features:fd?[box(fd,3,7+Math.sin(t)*1.5,1+Math.sin(t)*1.5),box(fd,0.6,1,0)]:[]};map.getSource('cob-food').setData(FC)},
@@ -477,14 +487,18 @@ begin(Core.create(g,seed),opts);
 function begin(s,opts){
 state=s;state.place={name:place.name,lat:place.lat,lon:place.lon};
 replayMode=opts.inputs?{inputs:opts.inputs.slice(),k:0,upto:opts.upto}:null;
-paused=false;$('pause').textContent='Pausar';prevSnake=s.snake.slice();camH=null;
-tickMs=delayFor(0);lastTick=performance.now();
-wrap.classList.add('playing');hideCard();R.startPlay();
+paused=false;$('pause').textContent='Pausar';prevSnake=s.snake.slice();
+tickMs=delayFor(0);
+var P=s.g.pts,h0=P[s.snake[0]],hb0=Core.bearing(P[s.snake[1]],h0);camH=hb0;
+showCard('loading');$('ct').textContent='Carregando o 3D em volta…';$('cp').textContent='Esperando os prédios perto da cobrinha carregarem.';
+var mySt=s;loading=true;
+R.prepare({lat:h0.lat,lng:h0.lng,heading:hb0},function(){loading=false;if(state!==mySt)return;
+lastTick=performance.now();wrap.classList.add('playing');hideCard();R.startPlay();
 toast(replayMode?'Reproduzindo a partida do feedback.':'◀ ▶ (ou A/D) viram no próximo cruzamento. ▲ segue reto.',3500);
-lastHint=Core.hint(state);drawHint();hud();
-cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+lastHint=Core.hint(state);drawHint();drawMini();hud();
+cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)});
 }
-function delayFor(sc){return Math.max(230,420-sc*10)} // 10 m por passo: ~85 km/h no começo
+function delayFor(sc){return Math.max(260,Q.ms-sc*10)} // 10 m por passo
 function stop(){cancelAnimationFrame(raf);raf=0}
 function doTick(now){
 if(replayMode){var rm=replayMode;while(rm.k<rm.inputs.length&&rm.inputs[rm.k][0]===state.tick){Core.turn(state,rm.inputs[rm.k][1]);rm.k++}
@@ -584,7 +598,7 @@ L.push('Esperado: '+($('fe').value.trim()||'(não preenchido)'));
 L.push('Aconteceu: '+($('fa').value.trim()||'(não preenchido)'));
 if($('fc').value.trim())L.push('Como: '+$('fc').value.trim());
 L.push('Local: '+place.name+' | lat '+place.lat+', lon '+place.lon);
-L.push('Mapa 3D: '+(R?R.stats():'nenhum')+' | pedido '+want3d+(whyFree?' | trocou para grátis: '+whyFree:'')+' | altitude '+elevSrc+' | '+fps+' quadros/s');
+L.push('Mapa 3D: '+(R?R.stats():'nenhum')+' | pedido '+want3d+(whyFree?' | trocou para grátis: '+whyFree:'')+' | qualidade '+qual+' | altitude '+elevSrc+' | '+fps+' quadros/s');
 if(s){var P=s.g.pts,hb=headBearing(),hn=lastHint;
 L.push('Jogo: status '+(paused?'pausado':s.status)+(s.cause?' ('+s.cause+')':'')+' | pontos '+s.score+' | tamanho '+s.snake.length+' | rumo '+rumo(hb)+' ('+Math.round(hb)+'°) | próxima curva '+(s.want?Core.PT[s.want]:'nenhuma')+' | dica '+(hn?(hn.at<0?'seguir em frente':Core.PT[hn.turn]+' em '+hn.at+' passos')+', comida a '+hn.steps+' passos':'sem caminho')+' | passo '+s.tick+' | '+tickMs+' ms por passo'+(replayMode?' | REPRODUÇÃO':''));
 L.push('Ruas: '+P.length+' pontos, '+s.g.nJ+' cruzamentos, '+s.g.ways+' vias (fonte '+(s.g.src||'?')+'), '+s.g.step+' m por passo | hash '+s.g.hash+' | área '+[s.g.bb.s,s.g.bb.w,s.g.bb.n,s.g.bb.e].join(','));
