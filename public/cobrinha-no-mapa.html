@@ -265,7 +265,7 @@ var Core = (function(){
 })();
 // ===== CORE-END =====
 (function(){
-var VERSION='3.1.0';
+var VERSION='3.1.1';
 var $=function(id){return document.getElementById(id)};
 var errors=[];
 window.addEventListener('error',function(e){errors.push((e.message||'erro')+' @'+(e.lineno||'?'));if(errors.length>10)errors.shift()});
@@ -365,7 +365,7 @@ function afterMap(){
 var sel=$('layer');sel.innerHTML='';
 Object.keys(M.layers).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=M.layers[k];sel.appendChild(o)});
 setLayer(M.def);
-M.onMove(function(){if(!state||state.status!=='playing'){var c=M.center();if(Math.abs(c.lat-place.lat)>1e-4||Math.abs(c.lng-place.lon)>1e-4){place={name:'Ponto escolhido no mapa',lat:+c.lat.toFixed(6),lon:+c.lng.toFixed(6)}}}});
+M.onMove(function(){if(state&&state.status!=='playing')draw();if(!state||state.status!=='playing'){var c=M.center();if(Math.abs(c.lat-place.lat)>1e-4||Math.abs(c.lng-place.lon)>1e-4){place={name:'Ponto escolhido no mapa',lat:+c.lat.toFixed(6),lon:+c.lng.toFixed(6)}}}});
 if(state&&state.status==='playing'){state=null;replayMode=null;wrap.classList.remove('playing')}
 loading=false;
 layout();showCard('ready');
