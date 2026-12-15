@@ -23,7 +23,7 @@ export function GET() {
 
   const body = `# ${person.fullName} (Marcos Pires)
 
-> Unity developer in ${person.city}, Brazil. Games, augmented reality and virtual reality for trade shows, museums and brands, since ${person.since}. ${projects.length} projects below, almost all with a video. Site languages: Portuguese (default) and English (/en).
+> Unity developer in ${person.city}, ${person.region}, Brazil. Games, augmented reality and virtual reality for trade shows, museums and brands, since ${person.since}. ${projects.length} projects below, almost all with a video. Site languages: Portuguese (default) and English (/en).
 
 Contact: ${person.email} · LinkedIn: ${person.linkedin}
 Resume: ${SITE_URL}/curriculo (PT), ${SITE_URL}/en/resume (EN), PDF ${SITE_URL}${person.resumePdf.en}

@@ -3,8 +3,8 @@ import { poster, projectPath, projects, type Locale, type Project } from "./proj
 import { t } from "./site";
 
 const desc = {
-  pt: "Marcos Pires, desenvolvedor Unity em Belo Horizonte. Jogos, realidade aumentada e realidade virtual para feiras, museus e marcas, desde 2011. 41 projetos com vídeo.",
-  en: "Marcos Pires, Unity developer in Belo Horizonte, Brazil. Games, augmented reality and virtual reality for trade shows, museums and brands since 2011. 41 projects on video.",
+  pt: `Marcos Pires, desenvolvedor Unity em Recife, PE. Jogos, realidade aumentada e realidade virtual para feiras, museus e marcas, desde 2011. ${projects.length} projetos.`,
+  en: `Marcos Pires, Unity developer in Recife, Brazil. Games, augmented reality and virtual reality for trade shows, museums and brands since 2011. ${projects.length} projects.`,
 };
 
 export function homeMeta(l: Locale): Metadata {
