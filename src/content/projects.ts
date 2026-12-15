@@ -9,7 +9,8 @@ type L = { pt: string; en: string };
 
 export type Media =
   | { type: "file"; slug: string; w: number; h: number; duration: number; full: boolean; url?: string }
-  | { type: "youtube"; id: string; short: boolean };
+  | { type: "youtube"; id: string; short: boolean }
+  | { type: "image"; slug: string; w: number; h: number };
 
 export interface Project {
   id: number;
@@ -23,11 +24,53 @@ export interface Project {
   media: Media;
   /** 1-6: top of the page. 7-12: second row. */
   rank?: number;
+  /** Order in the "new work" section at the top. */
+  fresh?: number;
+  /** Where to play or open it, when there is a live version. */
+  link?: { url: string; label: L };
 }
 
-type Raw = Omit<Project, "media"> & { video?: string; youtube?: string; short?: boolean; url?: string };
+type Raw = Omit<Project, "media"> & { video?: string; youtube?: string; short?: boolean; url?: string; image?: { slug: string; w: number; h: number } };
 
 const raw: Raw[] = [
+  {
+    id: 50, slug: "neon-pulse", title: "Neon Pulse", fresh: 1,
+    summary: {
+      pt: "Jogo de fases com cutscenes, trilha própria e falas dubladas, até a luta contra o chefe final.",
+      en: "A level-based game with cutscenes, its own soundtrack and voiced lines, all the way to the final boss.",
+    },
+    details: {
+      pt: "Começa num labirinto clássico e cada fase muda de gênero: labirinto em 3D, invasores no espaço, ringue, plataforma 2D, corrida na estrada, uma fase no escuro e o chefe final. O vídeo usa a música, as vozes e os efeitos do próprio jogo.",
+      en: "It starts in a classic maze and every level switches genre: a 3D maze, space invaders, a boxing ring, a 2D platformer, a road runner, a level in the dark and the final boss. The video uses the game's own music, voices and sound effects.",
+    },
+    tech: [], tags: [], video: "neon-pulse",
+  },
+  {
+    id: 51, slug: "a-guardia-das-runas", title: "A Guardiã das Runas", fresh: 2,
+    summary: {
+      pt: "Quebra-cabeça de empurrar runas que abre direto no navegador. Tem história, trilha do próprio jogo e falas dubladas.",
+      en: "A rune-pushing puzzle that opens right in the browser, with a story, its own soundtrack and voiced lines.",
+    },
+    details: {
+      pt: "São três atos: o salão congelado, o lago, onde as runas viram ponte na água, e o bosque apagado, onde só a lanterna e os cristais iluminam o caminho.",
+      en: "Three acts: the frozen hall, the lake, where runes become a bridge on the water, and the dark forest, where only the lantern and the crystals light the way.",
+    },
+    tech: [], tags: ["web"], video: "a-guardia-das-runas",
+    link: { url: "https://badrng.net/BIRULEI/Guardia/", label: { pt: "Jogar no navegador", en: "Play in the browser" } },
+  },
+  {
+    id: 52, slug: "criador-de-jogos", title: "Criador de Jogos", fresh: 3,
+    summary: {
+      pt: "Ferramenta no navegador para montar um jogo de feira com a marca do cliente e testar na hora, na prévia do totem.",
+      en: "A browser tool to build a trade show game with the client's brand and try it right away on a kiosk preview.",
+    },
+    details: {
+      pt: "Escolhe o tipo de jogo (pega-produto, quiz, memória, torre e outros), aplica cores, logo e fontes, que podem vir do brandbook em PDF, define brindes e cadastro e gera um link do jogo.",
+      en: "Pick the game type (catch the product, quiz, memory, tower and more), apply colors, logo and fonts, which can be read from a PDF brand book, set prizes and sign-up, and get a link to the game.",
+    },
+    tech: [], tags: ["web", "evento"], image: { slug: "criador-de-jogos", w: 1280, h: 800 },
+    link: { url: "https://claude.ai/artifact/9mKC748RWzQkFtP8mPUXiy", label: { pt: "Abrir o criador", en: "Open the builder" } },
+  },
   {
     id: 46, slug: "velocidade-maxima-vaccinar", title: "Velocidade Máxima Vaccinar", rank: 1,
     summary: {
@@ -284,7 +327,8 @@ const raw: Raw[] = [
 
 const M = media as Record<string, { w: number; h: number; duration: number; full: boolean }>;
 
-export const projects: Project[] = raw.map(({ video, youtube, short, url, ...p }) => {
+export const projects: Project[] = raw.map(({ video, youtube, short, url, image, ...p }) => {
+  if (image) return { ...p, media: { type: "image", ...image } };
   if (video) {
     const m = M[video];
     if (!m) throw new Error(`media.json has no entry for ${video}`);
@@ -296,24 +340,26 @@ export const projects: Project[] = raw.map(({ video, youtube, short, url, ...p }
 export const ranked = projects.filter((p) => p.rank).sort((a, b) => a.rank! - b.rank!);
 export const featured = ranked.slice(0, 6);
 export const spotlight = ranked.slice(6, 12);
+export const fresh = projects.filter((p) => p.fresh).sort((a, b) => a.fresh! - b.fresh!);
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
 
 export const MEDIA_BASE = (process.env.NEXT_PUBLIC_MEDIA_BASE ?? "/media").replace(/\/$/, "");
 
 export function poster(p: Project): string {
-  return p.media.type === "file"
+  return p.media.type !== "youtube"
     ? `${MEDIA_BASE}/${p.media.slug}.jpg`
     : `https://i.ytimg.com/vi/${p.media.id}/hqdefault.jpg`;
 }
 export function loop(p: Project): string | undefined {
   return p.media.type === "file" ? `${MEDIA_BASE}/${p.media.slug}-loop.mp4` : undefined;
 }
-export function videoUrl(p: Project): string {
+export function videoUrl(p: Project): string | undefined {
+  if (p.media.type === "image") return undefined;
   if (p.media.type === "youtube") return `https://www.youtube.com/watch?v=${p.media.id}`;
   return p.media.url ?? `${MEDIA_BASE}/${p.media.slug}.mp4`;
 }
 export function aspect(p: Project): number {
-  if (p.media.type === "file") return p.media.w / p.media.h;
+  if (p.media.type !== "youtube") return p.media.w / p.media.h;
   return p.media.short ? 9 / 16 : 16 / 9;
 }
 

@@ -28,11 +28,12 @@ export const personLd = (l: Locale) => ({
 });
 
 export function videoLd(p: Project, l: Locale) {
+  if (p.media.type === "image") return undefined;
   const base = { "@type": "VideoObject", name: p.title, description: p.summary[l], thumbnailUrl: abs(poster(p)) };
   if (p.media.type === "youtube")
     return { ...base, embedUrl: `https://www.youtube-nocookie.com/embed/${p.media.id}`, url: videoUrl(p) };
   return {
-    ...base, contentUrl: abs(videoUrl(p)), duration: isoDuration(p.media.duration),
+    ...base, contentUrl: abs(videoUrl(p)!), duration: isoDuration(p.media.duration),
     width: p.media.w, height: p.media.h, encodingFormat: "video/mp4",
   };
 }
@@ -51,4 +52,5 @@ export const projectLd = (p: Project, l: Locale) => ({
   ...(p.year ? { dateCreated: String(p.year) } : {}),
   image: abs(poster(p)),
   video: videoLd(p, l),
+  ...(p.link ? { sameAs: p.link.url } : {}),
 });

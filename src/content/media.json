@@ -1,4 +1,10 @@
 {
+ "a-guardia-das-runas": {
+  "duration": 71.4,
+  "full": true,
+  "h": 720,
+  "w": 1280
+ },
  "apresentacao-neostrata": {
   "duration": 21.4,
   "full": true,
@@ -82,6 +88,12 @@
   "full": true,
   "h": 1280,
   "w": 720
+ },
+ "neon-pulse": {
+  "duration": 62.2,
+  "full": true,
+  "h": 720,
+  "w": 1280
  },
  "nina-a-bailarina": {
   "duration": 15.3,

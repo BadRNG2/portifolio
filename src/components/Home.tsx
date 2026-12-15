@@ -3,9 +3,10 @@ import Header from "./Header";
 import Footer from "./Footer";
 import Card from "./Card";
 import HeroWall from "./HeroWall";
+import LoopVideo from "./LoopVideo";
 import JsonLd from "./JsonLd";
 import ProjectIndex, { type Row } from "./ProjectIndex";
-import { featured, getProject, poster, projectPath, projects, spotlight, TAGS, type Locale, type Tag } from "@/content/projects";
+import { featured, fresh, getProject, loop, poster, projectPath, projects, spotlight, TAGS, type Locale, type Tag } from "@/content/projects";
 import { awards, education, experience, person, SITE_URL, t } from "@/content/site";
 import { mmss, personLd, projectLd } from "@/content/schema";
 
@@ -30,7 +31,8 @@ function SectionHead({ n, title, note, id }: { n: string; title: string; note?: 
 export default function Home({ locale: l }: { locale: Locale }) {
   const alt = l === "pt" ? "/en" : "/";
   const fid = (n: string, k: string) => `${n} ${t("pt", k)}`; // feedback ids stay in Portuguese in both languages
-  const rows: Row[] = [...projects].sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99) || b.id - a.id).map((p) => ({
+  const key = (p: (typeof projects)[number]) => (p.fresh ? p.fresh - 10 : p.rank ?? 99);
+  const rows: Row[] = [...projects].sort((a, b) => key(a) - key(b) || b.id - a.id).map((p) => ({
     id: p.id, title: p.title, href: projectPath(p, l), img: poster(p), summary: p.summary[l],
     tags: p.tags, tech: p.tech, yt: p.media.type === "youtube",
     length: p.media.type === "file" ? mmss(p.media.duration) : undefined,
@@ -75,33 +77,65 @@ export default function Home({ locale: l }: { locale: Locale }) {
           </div>
         </section>
 
-        {/* 02 featured */}
-        <section id="destaques" data-fid={fid("02", "featuredTitle")} className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
-          <SectionHead n="02" title={t(l, "featuredTitle")} note={t(l, "featuredNote")} />
+        {/* 02 new */}
+        <section id="novos" data-fid={fid("02", "newTitle")} className="mx-auto max-w-7xl px-5 pt-20 sm:px-8">
+          <SectionHead n="02" title={t(l, "newTitle")} note={t(l, "newNote")} />
+          {(() => {
+            const [top, ...others] = fresh;
+            const sec = fid("02", "newTitle");
+            return (
+              <>
+                <article data-fid={`${sec} > #${top.id} ${top.title}`} className="group grid gap-8 lg:grid-cols-12 lg:items-center">
+                  <Link href={projectPath(top, l)} className="block lg:col-span-8">
+                    <div data-fid="vídeo" className="relative aspect-video overflow-hidden rounded-xl bg-panel">
+                      <LoopVideo src={loop(top)!} poster={poster(top)} alt={top.title}
+                        className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]" />
+                      <span className="absolute left-3 top-3 rounded-full bg-ink/75 px-2 py-0.5 font-mono text-[11px] text-lime backdrop-blur">#{top.id}</span>
+                    </div>
+                  </Link>
+                  <div className="lg:col-span-4">
+                    <h3 data-fid="título" className="font-display text-4xl font-bold tracking-tight">
+                      <Link href={projectPath(top, l)} className="hover:text-lime">{top.title}</Link>
+                    </h3>
+                    <p data-fid="texto" className="mt-4 text-lg leading-relaxed text-dim">{top.summary[l]}</p>
+                    {top.details && <p data-fid="detalhes" className="mt-3 text-[15px] leading-relaxed text-dim">{top.details[l]}</p>}
+                  </div>
+                </article>
+                <div className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2">
+                  {others.map((p) => <Card key={p.id} p={p} locale={l} size="wide" section={sec} />)}
+                </div>
+              </>
+            );
+          })()}
+        </section>
+
+        {/* 03 featured */}
+        <section id="destaques" data-fid={fid("03", "featuredTitle")} className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+          <SectionHead n="03" title={t(l, "featuredTitle")} note={t(l, "featuredNote")} />
           <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((p) => <Card key={p.id} p={p} locale={l} section={fid("02", "featuredTitle")} />)}
+            {featured.map((p) => <Card key={p.id} p={p} locale={l} section={fid("03", "featuredTitle")} />)}
           </div>
         </section>
 
-        {/* 03 more */}
-        <section data-fid={fid("03", "moreTitle")} className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
-          <SectionHead n="03" title={t(l, "moreTitle")} />
+        {/* 04 more */}
+        <section data-fid={fid("04", "moreTitle")} className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
+          <SectionHead n="04" title={t(l, "moreTitle")} />
           <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {spotlight.map((p) => <Card key={p.id} p={p} locale={l} size="sm" section={fid("03", "moreTitle")} />)}
+            {spotlight.map((p) => <Card key={p.id} p={p} locale={l} size="sm" section={fid("04", "moreTitle")} />)}
           </div>
         </section>
 
-        {/* 04 index */}
-        <section id="projetos" data-fid={fid("04", "indexTitle")} className="mx-auto max-w-7xl px-5 pb-24 sm:px-8">
-          <SectionHead n="04" title={t(l, "indexTitle")} />
+        {/* 05 index */}
+        <section id="projetos" data-fid={fid("05", "indexTitle")} className="mx-auto max-w-7xl px-5 pb-24 sm:px-8">
+          <SectionHead n="05" title={t(l, "indexTitle")} />
           <ProjectIndex rows={rows} filters={filters} allLabel={t(l, "filterAll")} />
         </section>
 
-        {/* 05 about */}
-        <section id="sobre" data-fid={fid("05", "aboutTitle")} className="border-t border-line bg-panel/40">
+        {/* 06 about */}
+        <section id="sobre" data-fid={fid("06", "aboutTitle")} className="border-t border-line bg-panel/40">
           <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="label"><b>05</b> / {t(l, "aboutTitle")}</p>
+              <p className="label"><b>06</b> / {t(l, "aboutTitle")}</p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/profile.jpg" alt={person.fullName} width={320} height={320} loading="lazy"
                 className="mt-6 aspect-square w-40 rounded-xl object-cover grayscale" data-fid="foto" />
@@ -132,9 +166,9 @@ export default function Home({ locale: l }: { locale: Locale }) {
           </div>
         </section>
 
-        {/* 06 contact */}
-        <section id="contato" data-fid={fid("06", "contactTitle")} className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
-          <p className="label"><b>06</b> / {t(l, "contactTitle")}</p>
+        {/* 07 contact */}
+        <section id="contato" data-fid={fid("07", "contactTitle")} className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
+          <p className="label"><b>07</b> / {t(l, "contactTitle")}</p>
           <h2 className="mt-6 max-w-3xl font-display text-4xl font-bold tracking-tight sm:text-6xl">{t(l, "contactBody")}</h2>
           <ul className="mt-10 flex flex-wrap gap-3 text-sm font-semibold">
             <li><a className="block rounded-full bg-lime px-5 py-3 text-ink" href={`mailto:${person.email}`}>{person.email}</a></li>

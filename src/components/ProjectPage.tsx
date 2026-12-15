@@ -4,12 +4,12 @@ import Footer from "./Footer";
 import Card from "./Card";
 import JsonLd from "./JsonLd";
 import { FileVideo, YouTube } from "./Player";
-import { poster, projectPath, projects, ranked, TAGS, videoUrl, type Locale, type Project } from "@/content/projects";
+import { fresh, poster, projectPath, projects, ranked, TAGS, videoUrl, type Locale, type Project } from "@/content/projects";
 import { SITE_URL, home, t } from "@/content/site";
 import { mmss, personLd, projectLd } from "@/content/schema";
 
 // reading order for prev/next: highlights first, then the rest by id
-const order = [...ranked, ...projects.filter((p) => !p.rank).sort((a, b) => b.id - a.id)];
+const order = [...fresh, ...ranked, ...projects.filter((p) => !p.rank && !p.fresh).sort((a, b) => b.id - a.id)];
 
 export default function ProjectPage({ p, locale: l }: { p: Project; locale: Locale }) {
   const i = order.indexOf(p);
@@ -40,7 +40,10 @@ export default function ProjectPage({ p, locale: l }: { p: Project; locale: Loca
           <div data-fid="vídeo" className="lg:col-span-7">
             {p.media.type === "youtube"
               ? <YouTube id={p.media.id} short={p.media.short} title={p.title} label={t(l, "play")} />
-              : <FileVideo src={videoUrl(p)} poster={poster(p)} w={p.media.w} h={p.media.h} title={p.title} />}
+              : p.media.type === "image"
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img src={poster(p)} alt={p.title} width={p.media.w} height={p.media.h} className="w-full rounded-xl border border-line" />
+                : <FileVideo src={videoUrl(p)!} poster={poster(p)} w={p.media.w} h={p.media.h} title={p.title} />}
           </div>
           <div className="lg:col-span-5">
             <p className="label"><b>#{p.id}</b> / {p.tags.map((tg) => TAGS[tg][l]).join(" · ")}</p>
@@ -53,8 +56,15 @@ export default function ProjectPage({ p, locale: l }: { p: Project; locale: Loca
               {p.year && (<><dt className="text-dim">{t(l, "year")}</dt><dd>{p.year}</dd></>)}
               {p.media.type === "file"
                 ? (<><dt className="text-dim">{t(l, "length")}</dt><dd>{mmss(p.media.duration)}</dd></>)
+                : p.media.type === "image" ? null
                 : (<><dt className="text-dim">YouTube</dt><dd><a className="underline decoration-line underline-offset-4 hover:text-lime" href={videoUrl(p)} target="_blank" rel="noopener">{t(l, "openYoutube")}</a></dd></>)}
             </dl>
+            {p.link && (
+              <a data-fid="link" href={p.link.url} target="_blank" rel="noopener"
+                className="mt-8 inline-block rounded-full bg-lime px-5 py-3 text-sm font-semibold text-ink transition hover:-translate-y-0.5">
+                {p.link.label[l]} ↗
+              </a>
+            )}
             <div className="mt-10 flex justify-between gap-4 border-t border-line pt-6 text-sm">
               <Link href={projectPath(prev, l)} className="text-dim hover:text-bone">← {t(l, "prev")}<span className="block text-bone">{prev.title}</span></Link>
               <Link href={projectPath(next, l)} className="text-right text-dim hover:text-bone">{t(l, "next")} →<span className="block text-bone">{next.title}</span></Link>
