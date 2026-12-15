@@ -1,0 +1,176 @@
+{
+ "apresentacao-neostrata": {
+  "duration": 21.4,
+  "full": true,
+  "h": 720,
+  "w": 720
+ },
+ "caco-o-palhaco": {
+  "duration": 26.6,
+  "full": true,
+  "h": 720,
+  "w": 720
+ },
+ "cafes-de-minas": {
+  "duration": 75.6,
+  "full": false,
+  "h": 1280,
+  "w": 720
+ },
+ "casa-inteligente-vivo": {
+  "duration": 32.9,
+  "full": true,
+  "h": 1280,
+  "w": 720
+ },
+ "colecao-video-em-ra": {
+  "duration": 35.9,
+  "full": true,
+  "h": 720,
+  "w": 1280
+ },
+ "corrida-pecuaria": {
+  "duration": 64.5,
+  "full": true,
+  "h": 720,
+  "w": 1280
+ },
+ "desafio-genyx": {
+  "duration": 23.0,
+  "full": true,
+  "h": 1280,
+  "w": 720
+ },
+ "elos-do-patrimonio-guia-virtual": {
+  "duration": 26.4,
+  "full": true,
+  "h": 1280,
+  "w": 720
+ },
+ "interacao-hotmart": {
+  "duration": 28.6,
+  "full": true,
+  "h": 720,
+  "w": 1280
+ },
+ "ledman": {
+  "duration": 29.9,
+  "full": true,
+  "h": 720,
+  "w": 720
+ },
+ "liga-da-gestao-solides": {
+  "duration": 21.5,
+  "full": true,
+  "h": 1280,
+  "w": 720
+ },
+ "livro-da-verdade": {
+  "duration": 30.2,
+  "full": true,
+  "h": 720,
+  "w": 720
+ },
+ "maos-limpas": {
+  "duration": 36.3,
+  "full": true,
+  "h": 1280,
+  "w": 720
+ },
+ "maquete-virtual-usiminas": {
+  "duration": 36.7,
+  "full": true,
+  "h": 1280,
+  "w": 720
+ },
+ "nina-a-bailarina": {
+  "duration": 15.3,
+  "full": true,
+  "h": 720,
+  "w": 720
+ },
+ "noite-dos-duendes": {
+  "duration": 33.2,
+  "full": true,
+  "h": 720,
+  "w": 720
+ },
+ "ra-alvaro": {
+  "duration": 30.2,
+  "full": false,
+  "h": 1280,
+  "w": 720
+ },
+ "ra-escala-industrial": {
+  "duration": 23.1,
+  "full": true,
+  "h": 720,
+  "w": 1280
+ },
+ "realidade-mista-glp": {
+  "duration": 33.7,
+  "full": true,
+  "h": 1080,
+  "w": 720
+ },
+ "realidade-virtual-finger-tracking": {
+  "duration": 28.4,
+  "full": true,
+  "h": 720,
+  "w": 1280
+ },
+ "roleta-lab-to-lab": {
+  "duration": 17.6,
+  "full": true,
+  "h": 1280,
+  "w": 720
+ },
+ "sebrae-fator-s": {
+  "duration": 38.1,
+  "full": true,
+  "h": 1280,
+  "w": 720
+ },
+ "sorrisometro": {
+  "duration": 19.7,
+  "full": true,
+  "h": 1280,
+  "w": 720
+ },
+ "tabuleiro-sipat": {
+  "duration": 32.3,
+  "full": true,
+  "h": 720,
+  "w": 1280
+ },
+ "treinamento-vr-vallourec": {
+  "duration": 22.1,
+  "full": true,
+  "h": 1280,
+  "w": 720
+ },
+ "tunel-do-tempo": {
+  "duration": 34.0,
+  "full": true,
+  "h": 1280,
+  "w": 720
+ },
+ "um-bonde-passou-aqui": {
+  "duration": 64.0,
+  "full": false,
+  "h": 720,
+  "w": 1280
+ },
+ "velocidade-maxima-vaccinar": {
+  "duration": 39.9,
+  "full": true,
+  "h": 1280,
+  "w": 720
+ },
+ "video-em-ra": {
+  "duration": 77.7,
+  "full": true,
+  "h": 1280,
+  "w": 720
+ }
+}

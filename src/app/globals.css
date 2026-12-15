@@ -1,35 +1,45 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #0e0f0c;
+  --color-panel: #171812;
+  --color-line: #2a2b23;
+  --color-bone: #efede4;
+  --color-dim: #9a988d;
+  --color-lime: #d4ff4a;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body { background: var(--color-ink); color: var(--color-bone); }
+::selection { background: var(--color-lime); color: var(--color-ink); }
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-dim);
+}
+.label b { color: var(--color-lime); font-weight: 500; }
+
+/* hero video wall: three columns drifting at different speeds */
+.wall-col { animation: drift var(--d, 60s) linear infinite; }
+.wall-col.rev { animation-direction: reverse; }
+@keyframes drift { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.wall-mask { mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .wall-col { animation: none; }
+  html { scroll-behavior: auto; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.grain::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-/* Hide scrollbars when desired (use class no-scrollbar) */
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
+/* feedback mode: outline anything that can be pointed at */
+.fb-on [data-fid] { cursor: crosshair; }
+.fb-on [data-fid]:hover { outline: 2px dashed var(--color-lime); outline-offset: 3px; }
